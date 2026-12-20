@@ -12,3 +12,22 @@ The admin center of a customer tenant. The owner or an admin uses it to invite t
 ## Place in NovaCore
 Tenant admin tier. Talks to the account, tenant (read), audit and notification services through the gateway. It is the single sign-on entry of the suite.
 Status: Mockup.
+
+## Stack
+Next.js 15 (App Router), React 18, TypeScript strict, TanStack Query, react-hook-form + zod, Tailwind, shared packages from `frontend-foundation` and `frontend-nextjs`. Mock-first: all data comes from an in-memory mock backend in `src/services/**/mock`; the backend will follow the contract defined by these screens.
+
+## Run (WSL, Node 22, Yarn 4)
+```bash
+yarn install
+cp .env.example .env.local   # AUTH_MODE=mock for the local demo
+yarn dev                     # http://localhost:3003
+yarn typecheck && yarn lint && yarn test && yarn build
+yarn format
+```
+
+## Demo sign-in (`AUTH_MODE=mock`, never accepted in production builds)
+`owner` (all permissions in the tenant scope), `manager` (no security or API keys), `viewer` (read only).
+Any non-empty password works. Use the profile menu to reset demo data.
+
+## Docs and tasks
+`Tasks/README.md` lists open work. Docs live in `local-docs/`.
