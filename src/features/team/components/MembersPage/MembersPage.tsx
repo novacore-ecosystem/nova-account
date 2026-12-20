@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Eye, MoreHorizontal, UserPlus } from "lucide-react";
 import {
   Badge,
@@ -31,24 +29,12 @@ import {
   StatCardRow,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
-import {
-  useApproveMutation,
-  useDisableMutation,
-  useMembersQuery,
-  useMemberStatsQuery,
-  useRemoveMemberMutation,
-  useResendMutation,
-  useRolesQuery,
-} from "@/features/team/api/team.queries";
 import { InviteDialog } from "@/features/team/components/MembersPage/InviteDialog";
 import { MemberQuickView } from "@/features/team/components/MembersPage/MemberQuickView";
-import type { Member, MemberStatus } from "@/services/account/account.types";
-import { useCan } from "@/shared/auth";
-import { Permissions } from "@/shared/authorization/permissions";
-import { errorMessage } from "@/shared/lib/error-message";
-import { useToast } from "@/shared/toast";
+import type { MemberStatus } from "@/services/account/account.types";
 import { ViewOnlyBadge } from "@/shared/ui";
 import { useT } from "@/shared/i18n";
+import { useMembersPage } from "./useMembersPage";
 
 const STATUS_VARIANT: Record<
   MemberStatus,
@@ -64,47 +50,36 @@ const VISIBLE_ROLES = 2;
 
 export function MembersPage() {
   const t = useT();
-  const router = useRouter();
-  const toast = useToast();
-  const canManage = useCan()(Permissions.User.Manage);
-  const roles = useRolesQuery().data ?? [];
-  const stats = useMemberStatsQuery().data;
-  const approve = useApproveMutation();
-  const disable = useDisableMutation();
-  const resend = useResendMutation();
-  const remove = useRemoveMemberMutation();
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<MemberStatus | "">("");
-  const [roleId, setRoleId] = useState("");
-  const [pageNumber, setPageNumber] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const [inviting, setInviting] = useState(false);
-  const [viewing, setViewing] = useState<Member | null>(null);
-  const [removing, setRemoving] = useState<Member | null>(null);
-  const members = useMembersQuery({
+  const {
+    router,
+    canManage,
+    roles,
+    stats,
+    approve,
+    disable,
+    resend,
+    remove,
     search,
+    setSearch,
     status,
+    setStatus,
     roleId,
-    pageNumber,
+    setRoleId,
+    setPageNumber,
     pageSize,
-  });
-  const page = members.data;
-
-  const filter = (apply: () => void) => {
-    apply();
-    setPageNumber(1);
-  };
-
-  const run = async (action: () => Promise<unknown>, done: string) => {
-    try {
-      await action();
-      toast.success(done);
-    } catch (error) {
-      toast.error(t("team.error"), errorMessage(error));
-    }
-  };
-
-  const roleName = (id: string) => roles.find(r => r.id === id)?.name ?? id;
+    setPageSize,
+    inviting,
+    setInviting,
+    viewing,
+    setViewing,
+    removing,
+    setRemoving,
+    members,
+    page,
+    filter,
+    run,
+    roleName,
+  } = useMembersPage();
 
   return (
     <>
@@ -272,9 +247,7 @@ export function MembersPage() {
                           <DropdownMenuTrigger asChild>
                             <button
                               type="button"
-                              aria-label={t(
-"team.actionsFor",
-{
+                              aria-label={t("team.actionsFor", {
                                 name: m.name,
                               })}
                               className="rounded p-1 hover:bg-accent"
@@ -307,7 +280,8 @@ export function MembersPage() {
                                 onSelect={() =>
                                   run(
                                     () => approve.mutateAsync(m.id),
-                                    t("team.approved", { name: m.name }))
+                                    t("team.approved", { name: m.name }),
+                                  )
                                 }
                               >
                                 {t("team.approve")}
@@ -319,7 +293,8 @@ export function MembersPage() {
                                 onSelect={() =>
                                   run(
                                     () => resend.mutateAsync(m.id),
-                                    t("team.resent"))
+                                    t("team.resent"),
+                                  )
                                 }
                               >
                                 {t("team.resend")}
@@ -337,16 +312,13 @@ export function MembersPage() {
                                         disabled: m.status === "Active",
                                       }),
                                     m.status === "Active"
-                                      ? t(
-"team.disabledToast",
-{
+                                      ? t("team.disabledToast", {
                                           name: m.name,
                                         })
-                                      : t(
-"team.enabledToast",
-{
+                                      : t("team.enabledToast", {
                                           name: m.name,
-                                        }))
+                                        }),
+                                  )
                                 }
                               >
                                 {m.status === "Active"
@@ -409,7 +381,8 @@ export function MembersPage() {
                 if (!removing) return;
                 await run(
                   () => remove.mutateAsync(removing.id),
-                  t("team.removedToast", { name: removing.name }));
+                  t("team.removedToast", { name: removing.name }),
+                );
                 setRemoving(null);
               }}
             >

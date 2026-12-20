@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { Lock } from "lucide-react";
 import {
   Badge,
@@ -19,8 +18,8 @@ import type {
   PermissionDefinition,
 } from "@/services/account/account.types";
 import { GuardedButton } from "@/shared/ui";
-import { errorMessage } from "@/shared/lib/error-message";
 import { useT, type Translator } from "@/shared/i18n";
+import { usePermissionEditor } from "./usePermissionEditor";
 
 export const APP_LABEL: Record<string, string> = {
   account: "team.appAccount",
@@ -30,7 +29,7 @@ export const APP_LABEL: Record<string, string> = {
   oms: "team.appOms",
 };
 
-interface PermissionEditorProps {
+export interface PermissionEditorProps {
   catalog: PermissionDefinition[];
   /** Keys held right now */
   baseline: string[];
@@ -48,103 +47,40 @@ const reasonFor = (
   key: string,
   scope: Set<string>,
   held: Set<string>,
-  t: Translator) => {
+  t: Translator,
+) => {
   if (!scope.has(key)) return t("team.notInPlan");
   if (!held.has(key)) return t("team.notHeld");
   return null;
 };
 
-/**
- * Permissions split by app and module. Each app tab keeps its own pending
- * changes and saves on its own as grant and revoke lists
- */
-export function PermissionEditor({
-  catalog,
-  baseline,
-  inherited = {},
-  scope,
-  held,
-  readOnly,
-  readOnlyReason,
-  onSave,
-}: PermissionEditorProps) {
+export function PermissionEditor(props: PermissionEditorProps) {
   const t = useT();
-  const apps = useMemo(
-    () => [...new Set(catalog.map(p => p.app))] as AppKey[],
-    [catalog]);
-  const [active, setActive] = useState<AppKey>(apps[0] ?? "account");
-  const [search, setSearch] = useState("");
-  const [pending, setPending] = useState<Record<string, boolean>>({});
-  const [savingApp, setSavingApp] = useState<AppKey | null>(null);
-  const [error, setError] = useState("");
-
-  const granted = useMemo(() => new Set(baseline), [baseline]);
-  const isOn = (key: string) => pending[key] ?? granted.has(key);
-
-  const setKeys = (keys: string[], on: boolean) =>
-    setPending(current => {
-      const next = { ...current };
-      for (const key of keys) {
-        if (granted.has(key) === on) delete next[key];
-        else next[key] = on;
-      }
-      return next;
-    });
-
-  const changeOf = (app: AppKey): PermissionChange => {
-    const keys = Object.keys(pending).filter(
-      k => catalog.find(p => p.key === k)?.app === app,
-    );
-    return {
-      grant: keys.filter(k => pending[k]),
-      revoke: keys.filter(k => !pending[k]),
-    };
-  };
-
-  const save = async (app: AppKey) => {
-    setError("");
-    setSavingApp(app);
-    try {
-      const change = changeOf(app);
-      await onSave(app, change);
-      setPending(current => {
-        const next = { ...current };
-        for (const key of [...change.grant, ...change.revoke]) delete next[key];
-        return next;
-      });
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setSavingApp(null);
-    }
-  };
-
-  const discard = (app: AppKey) =>
-    setPending(current => {
-      const next = { ...current };
-      for (const key of Object.keys(next))
-        if (catalog.find(p => p.key === key)?.app === app) delete next[key];
-      return next;
-    });
-
-  const dirtyCount = (app: AppKey) => {
-    const change = changeOf(app);
-    return change.grant.length + change.revoke.length;
-  };
-
-  const term = search.trim().toLowerCase();
-  const modulesOf = (app: AppKey) => {
-    const map = new Map<string, PermissionDefinition[]>();
-    for (const p of catalog.filter(x => x.app === app)) {
-      const matches =
-        !term ||
-        p.label.toLowerCase().includes(term) ||
-        p.description.toLowerCase().includes(term) ||
-        p.module.toLowerCase().includes(term);
-      if (matches) map.set(p.module, [...(map.get(p.module) ?? []), p]);
-    }
-    return [...map.entries()];
-  };
+  const {
+    catalog,
+    inherited = {},
+    scope,
+    held,
+    readOnly,
+    readOnlyReason,
+  } = props;
+  const {
+    apps,
+    active,
+    setActive,
+    search,
+    setSearch,
+    savingApp,
+    error,
+    granted,
+    isOn,
+    setKeys,
+    changeOf,
+    save,
+    discard,
+    dirtyCount,
+    modulesOf,
+  } = usePermissionEditor(props);
 
   return (
     <Tabs value={active} onValueChange={value => setActive(value as AppKey)}>
@@ -215,7 +151,8 @@ export function PermissionEditor({
                       onCheckedChange={() =>
                         setKeys(
                           editable.map(p => p.key),
-                          !allOn)
+                          !allOn,
+                        )
                       }
                     />
                     <span className="text-sm font-semibold">{module}</span>
@@ -267,9 +204,7 @@ export function PermissionEditor({
               <span className="text-sm text-muted-foreground">
                 {dirty === 0
                   ? t("team.noChangesApp")
-                  : t(
-"team.toGrantRevoke",
-{
+                  : t("team.toGrantRevoke", {
                       grant: changeOf(app).grant.length,
                       revoke: changeOf(app).revoke.length,
                     })}
@@ -295,9 +230,7 @@ export function PermissionEditor({
                 >
                   {savingApp === app
                     ? t("team.saving")
-                    : t(
-"team.saveApp",
-{
+                    : t("team.saveApp", {
                         app: APP_LABEL[app] ? t(APP_LABEL[app]) : app,
                       })}
                 </GuardedButton>

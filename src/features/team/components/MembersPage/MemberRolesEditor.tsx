@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import { Checkbox } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import type { Member, Role } from "@/services/account/account.types";
-import { errorMessage } from "@/shared/lib/error-message";
 import { GuardedButton } from "@/shared/ui";
 import { useT } from "@/shared/i18n";
+import { useMemberRolesEditor } from "./useMemberRolesEditor";
 
-interface MemberRolesEditorProps {
+export interface MemberRolesEditorProps {
   member: Member;
   roles: Role[];
   held: Set<string>;
@@ -16,42 +15,20 @@ interface MemberRolesEditorProps {
   onSave: (grantRoleIds: string[], revokeRoleIds: string[]) => Promise<void>;
 }
 
-/** Role assignment of one member; saves only the roles added or removed */
-export function MemberRolesEditor({
-  member,
-  roles,
-  held,
-  readOnly,
-  onSave,
-}: MemberRolesEditorProps) {
+export function MemberRolesEditor(props: MemberRolesEditorProps) {
   const t = useT();
-  const [selected, setSelected] = useState<string[]>(member.roleIds);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-
-  useEffect(() => setSelected(member.roleIds), [member.roleIds]);
-
-  const grant = useMemo(
-    () => selected.filter(id => !member.roleIds.includes(id)),
-    [selected, member.roleIds]);
-  const revoke = useMemo(
-    () => member.roleIds.filter(id => !selected.includes(id)),
-    [selected, member.roleIds]);
-  const dirty = grant.length + revoke.length > 0;
-
-  const beyondYou = (role: Role) => role.permissions.some(p => !held.has(p));
-
-  const save = async () => {
-    setError("");
-    setSaving(true);
-    try {
-      await onSave(grant, revoke);
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setSaving(false);
-    }
-  };
+  const { member, roles, readOnly } = props;
+  const {
+    selected,
+    setSelected,
+    saving,
+    error,
+    grant,
+    revoke,
+    dirty,
+    beyondYou,
+    save,
+  } = useMemberRolesEditor(props);
 
   return (
     <div className="space-y-3">
@@ -94,9 +71,7 @@ export function MemberRolesEditor({
       <div className="flex items-center gap-2">
         <span className="text-sm text-muted-foreground">
           {dirty
-            ? t(
-"team.toAddRemove",
-{
+            ? t("team.toAddRemove", {
                 add: grant.length,
                 remove: revoke.length,
               })

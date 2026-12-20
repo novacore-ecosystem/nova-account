@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import {
   Badge,
@@ -11,39 +10,28 @@ import {
   RelativeTime,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
-import {
-  useAddOriginMutation,
-  useApiKeysQuery,
-  useCreateKeyMutation,
-  useOriginsQuery,
-  useRemoveOriginMutation,
-  useRevokeKeyMutation,
-} from "@/features/tenant/api/tenant.queries";
 import { errorMessage } from "@/shared/lib/error-message";
-import { useToast } from "@/shared/toast";
 import { useT } from "@/shared/i18n";
+import { useDeveloperPage } from "./useDeveloperPage";
 
 export function DeveloperPage() {
   const t = useT();
-  const toast = useToast();
-  const keys = useApiKeysQuery().data ?? [];
-  const origins = useOriginsQuery().data ?? [];
-  const create = useCreateKeyMutation();
-  const revoke = useRevokeKeyMutation();
-  const addOrigin = useAddOriginMutation();
-  const removeOrigin = useRemoveOriginMutation();
-  const [name, setName] = useState("");
-  const [origin, setOrigin] = useState("");
-  const [secret, setSecret] = useState("");
-
-  const run = async (action: () => Promise<unknown>, done: string) => {
-    try {
-      await action();
-      toast.success(done);
-    } catch (e) {
-      toast.error(t("tenant.error"), errorMessage(e));
-    }
-  };
+  const {
+    toast,
+    keys,
+    origins,
+    create,
+    revoke,
+    addOrigin,
+    removeOrigin,
+    name,
+    setName,
+    origin,
+    setOrigin,
+    secret,
+    setSecret,
+    run,
+  } = useDeveloperPage();
 
   return (
     <>
@@ -110,7 +98,8 @@ export function DeveloperPage() {
                     onClick={() =>
                       run(
                         () => revoke.mutateAsync(k.id),
-                        t("tenant.keyRevoked"))
+                        t("tenant.keyRevoked"),
+                      )
                     }
                   >
                     {t("tenant.revoke")}
@@ -137,7 +126,8 @@ export function DeveloperPage() {
               onClick={async () => {
                 await run(
                   () => addOrigin.mutateAsync(origin),
-                  t("tenant.originAllowed"));
+                  t("tenant.originAllowed"),
+                );
                 setOrigin("");
               }}
             >
@@ -158,7 +148,8 @@ export function DeveloperPage() {
                   onClick={() =>
                     run(
                       () => removeOrigin.mutateAsync(o.id),
-                      t("tenant.originRemoved"))
+                      t("tenant.originRemoved"),
+                    )
                   }
                 >
                   <Trash2 className="size-4" />

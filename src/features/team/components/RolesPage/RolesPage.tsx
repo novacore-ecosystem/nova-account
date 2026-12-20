@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import {
@@ -14,20 +13,22 @@ import {
   Pagination,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
-import { useRolePageQuery } from "@/features/team/api/team.queries";
-import { useCan } from "@/shared/auth";
-import { Permissions } from "@/shared/authorization/permissions";
 import { ViewOnlyBadge } from "@/shared/ui";
 import { useT } from "@/shared/i18n";
+import { useRolesPage } from "./useRolesPage";
 
 export function RolesPage() {
   const t = useT();
-  const canManage = useCan()(Permissions.Role.Manage);
-  const [search, setSearch] = useState("");
-  const [pageNumber, setPageNumber] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const roles = useRolePageQuery({ search, pageNumber, pageSize });
-  const page = roles.data;
+  const {
+    canManage,
+    search,
+    setSearch,
+    setPageNumber,
+    pageSize,
+    setPageSize,
+    roles,
+    page,
+  } = useRolesPage();
 
   return (
     <>

@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import {
   Button,
   Checkbox,
@@ -13,54 +12,31 @@ import {
   Input,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
-import {
-  useInviteMutation,
-  useRolesQuery,
-} from "@/features/team/api/team.queries";
-import { errorMessage } from "@/shared/lib/error-message";
-import { useToast } from "@/shared/toast";
 import { useT } from "@/shared/i18n";
+import { useInviteDialog } from "./useInviteDialog";
 
-interface InviteDialogProps {
+export interface InviteDialogProps {
   open: boolean;
   /** Shows the form without the means to send it */
   readOnly?: boolean;
   onClose: () => void;
 }
 
-export function InviteDialog({
-  open,
-  readOnly = false,
-  onClose,
-}: InviteDialogProps) {
+export function InviteDialog(props: InviteDialogProps) {
   const t = useT();
-  const toast = useToast();
-  const roles = useRolesQuery().data ?? [];
-  const invite = useInviteMutation();
-  const [email, setEmail] = useState("");
-  const [name, setName] = useState("");
-  const [roleIds, setRoleIds] = useState<string[]>([]);
-  const [error, setError] = useState("");
-
-  useEffect(
-    () => {
-      if (!open) return;
-      setEmail("");
-      setName("");
-      setRoleIds([]);
-      setError("");
-    },
-    [open]);
-
-  const submit = async () => {
-    try {
-      await invite.mutateAsync({ email, name, roleIds });
-      toast.success(t("team.inviteSent"), email);
-      onClose();
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  };
+  const { open, readOnly = false, onClose } = props;
+  const {
+    roles,
+    invite,
+    email,
+    setEmail,
+    name,
+    setName,
+    roleIds,
+    setRoleIds,
+    error,
+    submit,
+  } = useInviteDialog(props);
 
   return (
     <Dialog open={open} onOpenChange={value => !value && onClose()}>
