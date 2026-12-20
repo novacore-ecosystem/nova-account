@@ -3,6 +3,8 @@ export type AppKey = "account" | "wcm" | "cs" | "ai-studio" | "oms";
 export interface PermissionDefinition {
   key: string;
   app: AppKey;
+  /** Group of the permission inside its app */
+  module: string;
   label: string;
   description: string;
 }
@@ -30,11 +32,60 @@ export interface Role {
   isSystem: boolean;
 }
 
-export interface SaveRoleRequest {
+/** Name and description only; permissions change through `PermissionChange` */
+export interface SaveRoleInfoRequest {
   id: string | null;
   name: string;
   description: string;
-  permissions: string[];
+}
+
+/** Only what changed, so each save carries a small payload */
+export interface PermissionChange {
+  grant: string[];
+  revoke: string[];
+}
+
+export interface AccessChange {
+  grantRoleIds: string[];
+  revokeRoleIds: string[];
+  grant: string[];
+  revoke: string[];
+}
+
+export interface Page<T> {
+  items: T[];
+  total: number;
+  pageNumber: number;
+  pageSize: number;
+}
+
+export interface PageQuery {
+  search: string;
+  pageNumber: number;
+  pageSize: number;
+}
+
+export interface MemberQuery extends PageQuery {
+  status: MemberStatus | "";
+  roleId: string;
+}
+
+export interface MemberStats {
+  total: number;
+  active: number;
+  pending: number;
+  invited: number;
+  disabled: number;
+}
+
+/** Row of the role list; permission keys load on demand */
+export interface RoleRow {
+  id: string;
+  name: string;
+  description: string;
+  isSystem: boolean;
+  permissionCount: number;
+  memberCount: number;
 }
 
 export interface InviteRequest {

@@ -4,10 +4,17 @@ import type {
   AuditEvent,
   CreatedApiKey,
   InviteRequest,
+  AccessChange,
   Member,
+  MemberQuery,
+  MemberStats,
+  Page,
+  PageQuery,
+  PermissionChange,
   PermissionDefinition,
   Role,
-  SaveRoleRequest,
+  RoleRow,
+  SaveRoleInfoRequest,
   SecuritySettings,
   TenantInfo,
   UpgradeRequest,
@@ -15,20 +22,29 @@ import type {
 
 /** Team, roles and permissions of the signed-in tenant */
 export interface TeamService {
-  listMembers(): Promise<Member[]>;
+  searchMembers(query: MemberQuery): Promise<Page<Member>>;
+  getMember(id: string): Promise<Member>;
+  getMemberStats(): Promise<MemberStats>;
   invite(request: InviteRequest): Promise<Member>;
   approve(id: string): Promise<Member>;
   setDisabled(id: string, disabled: boolean): Promise<Member>;
   resendInvite(id: string): Promise<Member>;
-  /** Fails with OutsideScope when a permission is beyond the tenant scope or the granter */
-  setMemberAccess(
+  /** Fails with OutsideScope when a grant is beyond the tenant scope or the granter */
+  changeMemberAccess(
     id: string,
-    roleIds: string[],
-    extraPermissions: string[],
+    change: AccessChange,
     granter: string[]): Promise<Member>;
   remove(id: string): Promise<void>;
+  /** Every role with its permissions, for pickers; roles stay few */
   listRoles(): Promise<Role[]>;
-  saveRole(request: SaveRoleRequest, granter: string[]): Promise<Role>;
+  searchRoles(query: PageQuery): Promise<Page<RoleRow>>;
+  getRole(id: string): Promise<Role>;
+  saveRoleInfo(request: SaveRoleInfoRequest): Promise<Role>;
+  /** Fails with OutsideScope when a grant is beyond the tenant scope or the granter */
+  changeRolePermissions(
+    id: string,
+    change: PermissionChange,
+    granter: string[]): Promise<Role>;
   deleteRole(id: string): Promise<void>;
   listPermissions(): Promise<PermissionDefinition[]>;
 }

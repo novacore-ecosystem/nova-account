@@ -8,13 +8,13 @@ import {
 } from "@novacore-ecosystem/frontend-next-shadcn";
 import Link from "next/link";
 
-import { useMembersQuery } from "@/features/team/api/team.queries";
+import { useMemberStatsQuery } from "@/features/team/api/team.queries";
 import { useTenantQuery } from "@/features/tenant/api/tenant.queries";
 import { SUITE_APPS } from "@/shared/layout/suite-apps";
 
 export function LauncherPage() {
   const tenant = useTenantQuery().data;
-  const members = useMembersQuery().data ?? [];
+  const stats = useMemberStatsQuery().data;
 
   if (!tenant) return <LoadingState />;
 
@@ -25,8 +25,8 @@ export function LauncherPage() {
     a => a.id !== "account" && grantedKeys.includes(a.id),
   );
 
-  const hasTeam = members.filter(m => m.status === "Active").length > 1;
-  const hasPending = members.some(m => m.status === "Pending");
+  const hasTeam = (stats?.active ?? 0) > 1;
+  const hasPending = (stats?.pending ?? 0) > 0;
   const steps = [
     { label: "Invite your team", done: hasTeam, href: "/members" },
     { label: "Review pending sign-ups", done: !hasPending, href: "/members" },

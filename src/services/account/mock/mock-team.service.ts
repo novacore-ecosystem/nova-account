@@ -1,5 +1,10 @@
 import type { TeamService } from "@/services/account/account.service";
-import type { Member } from "@/services/account/account.types";
+import type {
+  Member,
+  Page,
+  PageQuery,
+  Role,
+} from "@/services/account/account.types";
 import { clone, delay, MockError, nowIso } from "@/services/mock/helpers";
 import {
   getDb,
@@ -16,6 +21,22 @@ function findMember(db: MockDb, id: string): Member {
   const found = db.members.find(m => m.id === id);
   if (!found) throw new MockError("NotFound", "Member not found");
   return found;
+}
+
+function findRole(db: MockDb, id: string): Role {
+  const found = db.roles.find(r => r.id === id);
+  if (!found) throw new MockError("NotFound", "Role not found");
+  return found;
+}
+
+function paginate<T>(items: T[], query: PageQuery): Page<T> {
+  const start = (query.pageNumber - 1) * query.pageSize;
+  return {
+    items: clone(items.slice(start, start + query.pageSize)),
+    total: items.length,
+    pageNumber: query.pageNumber,
+    pageSize: query.pageSize,
+  };
 }
 
 /**
@@ -36,9 +57,38 @@ export function assertGrantable(
 }
 
 export const mockTeamService: TeamService = {
-  async listMembers() {
+  async searchMembers(query) {
     await delay();
-    return clone(getDb().members);
+    const term = query.search.trim().toLowerCase();
+    const matches = getDb().members.filter(m => {
+      const matchesTerm =
+        !term ||
+        m.name.toLowerCase().includes(term) ||
+        m.email.toLowerCase().includes(term);
+      const matchesStatus = !query.status || m.status === query.status;
+      const matchesRole = !query.roleId || m.roleIds.includes(query.roleId);
+      return matchesTerm && matchesStatus && matchesRole;
+    });
+    return paginate(matches, query);
+  },
+
+  async getMember(id) {
+    await delay(60, 140);
+    return clone(findMember(getDb(), id));
+  },
+
+  async getMemberStats() {
+    await delay(40, 100);
+    const members = getDb().members;
+    const count = (status: Member["status"]) =>
+      members.filter(m => m.status === status).length;
+    return {
+      total: members.length,
+      active: count("Active"),
+      pending: count("Pending"),
+      invited: count("Invited"),
+      disabled: count("Disabled"),
+    };
   },
 
   async invite(request) {
@@ -109,19 +159,25 @@ m.name);
     });
   },
 
-  async setMemberAccess(id, roleIds, extraPermissions, granter) {
+  async changeMemberAccess(id, change, granter) {
     await delay(150, 300);
     return mutateDb(db => {
       const m = findMember(db, id);
-      const rolePermissions = db.roles
-        .filter(r => roleIds.includes(r.id))
+      const grantedRolePermissions = db.roles
+        .filter(r => change.grantRoleIds.includes(r.id))
         .flatMap(r => r.permissions);
       assertGrantable(
         db,
-        [...rolePermissions, ...extraPermissions],
+        [...grantedRolePermissions, ...change.grant],
         granter);
-      m.roleIds = roleIds;
-      m.extraPermissions = extraPermissions;
+      m.roleIds = [
+        ...m.roleIds.filter(r => !change.revokeRoleIds.includes(r)),
+        ...change.grantRoleIds.filter(r => !m.roleIds.includes(r)),
+      ];
+      m.extraPermissions = [
+        ...m.extraPermissions.filter(k => !change.revoke.includes(k)),
+        ...change.grant.filter(k => !m.extraPermissions.includes(k)),
+      ];
       logAudit(db, "Member access changed", m.name);
       return clone(m);
     });
@@ -145,26 +201,51 @@ m.name);
     return clone(getDb().roles);
   },
 
-  async saveRole(request, granter) {
+  async searchRoles(query) {
+    await delay();
+    const db = getDb();
+    const term = query.search.trim().toLowerCase();
+    const matches = db.roles
+      .filter(
+        r =>
+          !term ||
+          r.name.toLowerCase().includes(term) ||
+          r.description.toLowerCase().includes(term),
+      )
+      .map(r => ({
+        id: r.id,
+        name: r.name,
+        description: r.description,
+        isSystem: r.isSystem,
+        permissionCount: r.permissions.length,
+        memberCount: db.members.filter(m => m.roleIds.includes(r.id)).length,
+      }));
+    return paginate(matches, query);
+  },
+
+  async getRole(id) {
+    await delay(60, 160);
+    return clone(findRole(getDb(), id));
+  },
+
+  async saveRoleInfo(request) {
     await delay(150, 300);
     return mutateDb(db => {
       const name = request.name.trim();
       if (!name) throw new MockError("NameRequired", "Give the role a name");
-      if (
-        db.roles.some(
-          r =>
-            r.id !== request.id && r.name.toLowerCase() === name.toLowerCase(),
-        )
-      )
+
+      const isTaken = db.roles.some(
+        r => r.id !== request.id && r.name.toLowerCase() === name.toLowerCase(),
+      );
+      if (isTaken)
         throw new MockError(
           "NameTaken",
           "A role with this name already exists");
-      assertGrantable(db, request.permissions, granter);
-      const existing = request.id
-        ? db.roles.find(r => r.id === request.id)
-        : undefined;
-      if (request.id && !existing)
-        throw new MockError("NotFound", "Role not found");
+
+      const existing = request.id ? findRole(db, request.id) : null;
+      if (existing?.isSystem)
+        throw new MockError("SystemRole", "System roles cannot be edited");
+
       const role = existing ?? {
         id: nextId(db, "role"),
         name,
@@ -174,12 +255,33 @@ m.name);
       };
       role.name = name;
       role.description = request.description;
-      role.permissions = request.permissions;
       if (!existing) db.roles.push(role);
       logAudit(
         db,
 existing ? "Role updated" : "Role created",
 name);
+      return clone(role);
+    });
+  },
+
+  async changeRolePermissions(id, change, granter) {
+    await delay(150, 300);
+    return mutateDb(db => {
+      const role = findRole(db, id);
+      if (role.isSystem)
+        throw new MockError("SystemRole", "System roles cannot be edited");
+
+      assertGrantable(db, change.grant, granter);
+      role.permissions = [
+        ...role.permissions.filter(k => !change.revoke.includes(k)),
+        ...change.grant.filter(k => !role.permissions.includes(k)),
+      ];
+      const detail = `+${change.grant.length} / -${change.revoke.length}`;
+      logAudit(
+        db,
+        "Role permissions changed",
+        role.name,
+        detail);
       return clone(role);
     });
   },

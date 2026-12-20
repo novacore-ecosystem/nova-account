@@ -18,11 +18,40 @@ export const TENANT_ID = "tenant-acme";
 export const TENANT_NAME = "Acme Retail";
 export const ACTOR = "Mina Tran";
 
+const MODULE_OF_PREFIX: Record<string, string> = {
+  "account-user": "Team",
+  "account-role": "Roles",
+  "account-tenant": "Plan and apps",
+  "account-security": "Security",
+  "account-audit": "Audit",
+  "account-apikey": "Developer",
+  content: "Articles",
+  catalog: "Catalog",
+  media: "Media library",
+  website: "Website",
+  "cs-conversation": "Conversations",
+  "cs-request": "Contact requests",
+  "cs-mailbox": "Mailbox",
+  "cs-settings": "Settings",
+  "cs-analytics": "Analytics",
+  "ai-config": "Configuration",
+  "ai-context": "Context",
+  "ai-marketplace": "Marketplace",
+  "oms-order": "Orders",
+  "oms-stock": "Stock",
+};
+
 const p = (
   key: string,
   app: PermissionDefinition["app"],
   label: string,
-  description: string): PermissionDefinition => ({ key, app, label, description });
+  description: string): PermissionDefinition => ({
+  key,
+  app,
+  module: MODULE_OF_PREFIX[key.split(":")[0]!] ?? "General",
+  label,
+  description,
+});
 
 export const PERMISSION_CATALOG: PermissionDefinition[] = [
   p(
@@ -204,7 +233,7 @@ export const TENANT_SCOPE = ALL_KEYS.filter(k => !OUT_OF_SCOPE.has(k));
 const only = (prefixes: string[]) =>
   TENANT_SCOPE.filter(k => prefixes.some(x => k.startsWith(x)));
 
-export const seedRoles = (): Role[] => [
+const baseRoles = (): Role[] => [
   {
     id: "role-owner",
     name: "Tenant Owner",
@@ -269,7 +298,7 @@ const member = (
   createdAt: ago(created),
 });
 
-export const seedMembers = (): Member[] => [
+const baseMembers = (): Member[] => [
   member(
     "usr-mina",
     "Mina Tran",
@@ -348,7 +377,7 @@ export const seedTenant = (): TenantInfo => ({
     { key: "oms", name: "Nova OMS", granted: false },
   ],
   usage: [
-    { key: "seats", label: "Team seats", used: 7, limit: 10, unit: "seats" },
+    { key: "seats", label: "Team seats", used: 42, limit: 60, unit: "seats" },
     { key: "storage", label: "Storage", used: 3.4, limit: 20, unit: "GB" },
     {
       key: "ai",
@@ -456,4 +485,94 @@ export const seedKeys = (): ApiKey[] => [
 export const seedOrigins = (): AllowedOrigin[] => [
   { id: "org-1", origin: "https://www.acme-retail.test", addedAt: ago(900) },
   { id: "org-2", origin: "https://shop.acme-retail.test", addedAt: ago(300) },
+];
+
+const EXTRA_ROLE_NAMES = [
+  ["Content Reviewer", ["content:view", "media:view", "website:view"]],
+  ["Catalog Editor", ["catalog:view", "catalog:manage", "media:view"]],
+  ["Media Manager", ["media:view", "media:manage"]],
+  ["Site Designer", ["website:view", "website:manage", "media:view"]],
+  ["Support Lead", ["cs-"]],
+  ["Support Trainee", ["cs-conversation:view", "cs-request:view"]],
+  ["Mailbox Operator", ["cs-mailbox", "cs-request:view"]],
+  ["Analyst", ["cs-analytics", "account-audit:view"]],
+  ["AI Curator", ["ai-context", "ai-marketplace"]],
+  ["AI Operator", ["ai-config", "ai-context:view"]],
+  ["Billing Contact", ["account-tenant:view", "account-audit:view"]],
+  ["Developer", ["account-apikey", "account-tenant:view"]],
+  ["Auditor", ["account-audit:view", "account-user:view"]],
+  ["Regional Manager", ["account-user:view", "content:view", "cs-"]],
+] as const;
+
+export const seedRoles = (): Role[] => [
+  ...baseRoles(),
+  ...EXTRA_ROLE_NAMES.map(([name, prefixes], index) => ({
+    id: `role-x${index + 1}`,
+    name,
+    description: `${name} access`,
+    permissions: only([...prefixes]),
+    isSystem: false,
+  })),
+];
+
+const FIRST_NAMES = [
+  "An",
+  "Binh",
+  "Chi",
+  "Dung",
+  "Em",
+  "Giang",
+  "Ha",
+  "Khoa",
+  "Lan",
+  "Minh",
+  "Nam",
+  "Oanh",
+  "Phuc",
+  "Quynh",
+  "Son",
+  "Thao",
+  "Uyen",
+  "Viet",
+  "Xuan",
+  "Yen",
+];
+const LAST_NAMES = ["Nguyen", "Tran", "Le", "Pham", "Vo", "Dang", "Bui", "Do"];
+const STATUSES: Member["status"][] = [
+  "Active",
+  "Active",
+  "Active",
+  "Active",
+  "Active",
+  "Pending",
+  "Invited",
+  "Disabled",
+];
+
+const generatedMembers = (): Member[] =>
+  Array.from(
+    { length: 34 },
+    (_, index) => {
+      const first = FIRST_NAMES[index % FIRST_NAMES.length]!;
+      const last = LAST_NAMES[(index * 3) % LAST_NAMES.length]!;
+      const status = STATUSES[index % STATUSES.length]!;
+      const roleIds = [
+        `role-x${(index % 14) + 1}`,
+        ...(index % 4 === 0 ? [`role-x${((index + 5) % 14) + 1}`] : []),
+        ...(index % 7 === 0 ? ["role-agent"] : []),
+        ...(index % 9 === 0 ? ["role-viewer"] : []),
+      ];
+      return member(
+        `usr-g${index + 1}`,
+        `${first} ${last}`,
+        `${first}.${last}${index + 1}@acme.test`.toLowerCase(),
+        status,
+      status === "Pending" ? [] : roleIds,
+      status === "Active" || status === "Disabled" ? 2 + index * 7 : null,
+      100 + index * 30);
+    });
+
+export const seedMembers = (): Member[] => [
+  ...baseMembers(),
+  ...generatedMembers(),
 ];

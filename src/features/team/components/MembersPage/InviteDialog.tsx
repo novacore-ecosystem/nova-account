@@ -22,10 +22,16 @@ import { useToast } from "@/shared/toast";
 
 interface InviteDialogProps {
   open: boolean;
+  /** Shows the form without the means to send it */
+  readOnly?: boolean;
   onClose: () => void;
 }
 
-export function InviteDialog({ open, onClose }: InviteDialogProps) {
+export function InviteDialog({
+  open,
+  readOnly = false,
+  onClose,
+}: InviteDialogProps) {
   const toast = useToast();
   const roles = useRolesQuery().data ?? [];
   const invite = useInviteMutation();
@@ -66,17 +72,26 @@ export function InviteDialog({ open, onClose }: InviteDialogProps) {
         <div className="space-y-3 text-sm">
           <label className="block space-y-1">
             <span className="font-medium">Email</span>
-            <Input value={email} onChange={e => setEmail(e.target.value)} />
+            <Input
+              value={email}
+              disabled={readOnly}
+              onChange={e => setEmail(e.target.value)}
+            />
           </label>
           <label className="block space-y-1">
             <span className="font-medium">Name (optional)</span>
-            <Input value={name} onChange={e => setName(e.target.value)} />
+            <Input
+              value={name}
+              disabled={readOnly}
+              onChange={e => setName(e.target.value)}
+            />
           </label>
-          <div className="space-y-1">
+          <div className="max-h-56 space-y-1 overflow-y-auto">
             <span className="font-medium">Roles</span>
             {roles.map(r => (
               <label key={r.id} className="flex items-center gap-2">
                 <Checkbox
+                  disabled={readOnly}
                   checked={roleIds.includes(r.id)}
                   onCheckedChange={() =>
                     setRoleIds(list =>
@@ -92,13 +107,24 @@ export function InviteDialog({ open, onClose }: InviteDialogProps) {
           </div>
           {error ? <p className="text-destructive">{error}</p> : null}
         </div>
+        {readOnly ? (
+          <p className="text-xs text-muted-foreground">
+            You can look at the form, but inviting needs permission to manage
+            the team.
+          </p>
+        ) : null}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {readOnly ? "Close" : "Cancel"}
           </Button>
-          <Button onClick={submit} disabled={!email.trim() || invite.isPending}>
-            Send invitation
-          </Button>
+          {readOnly ? null : (
+            <Button
+              onClick={submit}
+              disabled={!email.trim() || invite.isPending}
+            >
+              Send invitation
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

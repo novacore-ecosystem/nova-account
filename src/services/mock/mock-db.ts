@@ -32,7 +32,7 @@ export interface MockDb {
 }
 
 export const MOCK_DB_STORAGE_KEY = "nova-account.mock-db";
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 let current: MockDb | null = null;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;

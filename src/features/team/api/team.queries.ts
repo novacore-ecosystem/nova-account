@@ -1,25 +1,66 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import type {
+  AccessChange,
   InviteRequest,
-  SaveRoleRequest,
+  MemberQuery,
+  PageQuery,
+  PermissionChange,
+  SaveRoleInfoRequest,
 } from "@/services/account/account.types";
 import { getServices } from "@/services/registry";
 import { keys } from "@/shared/lib/query/keys";
 
 const team = () => getServices().team;
 
-export function useMembersQuery() {
+export function useMembersQuery(query: MemberQuery) {
   return useQuery({
-    queryKey: keys.members,
-    queryFn: () => team().listMembers(),
+    queryKey: [...keys.members, "page", query],
+    queryFn: () => team().searchMembers(query),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useMemberQuery(id: string) {
+  return useQuery({
+    queryKey: [...keys.members, "one", id],
+    queryFn: () => team().getMember(id),
+  });
+}
+
+export function useMemberStatsQuery() {
+  return useQuery({
+    queryKey: [...keys.members, "stats"],
+    queryFn: () => team().getMemberStats(),
   });
 }
 
 export function useRolesQuery() {
   return useQuery({ queryKey: keys.roles, queryFn: () => team().listRoles() });
+}
+
+export function useRolePageQuery(query: PageQuery) {
+  return useQuery({
+    queryKey: [...keys.roles, "page", query],
+    queryFn: () => team().searchRoles(query),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Loads the permission keys of one role; pass `enabled` false until needed */
+export function useRoleQuery(id: string, enabled = true) {
+  return useQuery({
+    queryKey: [...keys.roles, "one", id],
+    queryFn: () => team().getRole(id),
+    enabled: enabled && id !== "",
+  });
 }
 
 export function usePermissionsQuery() {
@@ -74,17 +115,8 @@ export function useResendMutation() {
 export function useMemberAccessMutation() {
   const invalidate = useTeamInvalidation();
   return useMutation({
-    mutationFn: (v: {
-      id: string;
-      roleIds: string[];
-      extraPermissions: string[];
-      granter: string[];
-    }) =>
-      team().setMemberAccess(
-        v.id,
-        v.roleIds,
-        v.extraPermissions,
-        v.granter),
+    mutationFn: (v: { id: string; change: AccessChange; granter: string[] }) =>
+      team().changeMemberAccess(v.id, v.change, v.granter),
     onSuccess: invalidate,
   });
 }
@@ -97,11 +129,22 @@ export function useRemoveMemberMutation() {
   });
 }
 
-export function useSaveRoleMutation() {
+export function useSaveRoleInfoMutation() {
   const invalidate = useTeamInvalidation();
   return useMutation({
-    mutationFn: (v: { request: SaveRoleRequest; granter: string[] }) =>
-      team().saveRole(v.request, v.granter),
+    mutationFn: (request: SaveRoleInfoRequest) => team().saveRoleInfo(request),
+    onSuccess: invalidate,
+  });
+}
+
+export function useRolePermissionsMutation() {
+  const invalidate = useTeamInvalidation();
+  return useMutation({
+    mutationFn: (v: {
+      id: string;
+      change: PermissionChange;
+      granter: string[];
+    }) => team().changeRolePermissions(v.id, v.change, v.granter),
     onSuccess: invalidate,
   });
 }
