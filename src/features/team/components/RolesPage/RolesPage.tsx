@@ -18,8 +18,10 @@ import { useRolePageQuery } from "@/features/team/api/team.queries";
 import { useCan } from "@/shared/auth";
 import { Permissions } from "@/shared/authorization/permissions";
 import { ViewOnlyBadge } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 export function RolesPage() {
+  const t = useT();
   const canManage = useCan()(Permissions.Role.Manage);
   const [search, setSearch] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
@@ -30,8 +32,8 @@ export function RolesPage() {
   return (
     <>
       <PageHeader
-        title="Roles & permissions"
-        description="A role is a set of permissions. You can only grant permissions that your plan includes and that you hold yourself."
+        title={t("team.rolesTitle")}
+        description={t("team.rolesDescription")}
         actions={
           <div className="flex items-center gap-2">
             {canManage ? null : <ViewOnlyBadge />}
@@ -45,8 +47,8 @@ export function RolesPage() {
       />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Input
-          aria-label="Search roles"
-          placeholder="Search by name or description"
+          aria-label={t("team.searchRoles")}
+          placeholder={t("team.searchRolesPlaceholder")}
           className="max-w-xs"
           value={search}
           onChange={event => {
@@ -55,7 +57,7 @@ export function RolesPage() {
           }}
         />
         <span className="ml-auto text-sm text-muted-foreground">
-          {page ? `${page.total} roles` : ""}
+          {page ? t("team.rolesCount", { count: page.total }) : ""}
         </span>
       </div>
 
@@ -65,8 +67,8 @@ export function RolesPage() {
       ) : null}
       {page && page.items.length === 0 ? (
         <EmptyState
-          title="No roles match"
-          description="Try a different search."
+          title={t("team.noRoles")}
+          description={t("team.tryOtherSearch")}
         />
       ) : null}
 
@@ -76,14 +78,16 @@ export function RolesPage() {
             <table className="w-full min-w-[40rem] text-sm">
               <thead className="border-b border-border text-left text-xs text-muted-foreground">
                 <tr>
-                  <th className="px-3 py-2 font-medium">Role</th>
+                  <th className="px-3 py-2 font-medium">{t("team.colRole")}</th>
                   <th className="hidden px-3 py-2 font-medium md:table-cell">
-                    Description
+                    {t("team.colDescription")}
                   </th>
                   <th className="px-3 py-2 text-right font-medium">
-                    Permissions
+                    {t("team.colPermissions")}
                   </th>
-                  <th className="px-3 py-2 text-right font-medium">Members</th>
+                  <th className="px-3 py-2 text-right font-medium">
+                    {t("team.colMembers")}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -96,7 +100,7 @@ export function RolesPage() {
                       >
                         {r.name}
                         {r.isSystem ? (
-                          <Badge variant="secondary">System</Badge>
+                          <Badge variant="secondary">{t("team.system")}</Badge>
                         ) : null}
                       </Link>
                     </td>

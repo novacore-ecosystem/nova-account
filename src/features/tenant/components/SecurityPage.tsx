@@ -18,8 +18,10 @@ import {
 } from "@/features/tenant/api/tenant.queries";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
+import { useT } from "@/shared/i18n";
 
 export function SecurityPage() {
+  const t = useT();
   const toast = useToast();
   const query = useSecurityQuery();
   const save = useSaveSecurityMutation();
@@ -45,7 +47,7 @@ export function SecurityPage() {
         sessionHours: Number(hours),
         requireMfa: mfa,
       });
-      toast.success("Security settings saved");
+      toast.success(t("tenant.securitySaved"));
     } catch (e) {
       setError(errorMessage(e));
     }
@@ -54,8 +56,8 @@ export function SecurityPage() {
   return (
     <>
       <PageHeader
-        title="Security"
-        description="Rules that apply to everyone who signs in to your workspace."
+        title={t("tenant.securityTitle")}
+        description={t("tenant.securityDescription")}
       />
       {query.isLoading ? <LoadingState /> : null}
       {query.isError ? (
@@ -64,7 +66,7 @@ export function SecurityPage() {
       {query.data ? (
         <ContentPanel className="max-w-xl space-y-4 text-sm">
           <label className="block space-y-1">
-            <span className="font-medium">Minimum password length</span>
+            <span className="font-medium">{t("tenant.minPassword")}</span>
             <Input
               className="w-32"
               value={length}
@@ -72,7 +74,7 @@ export function SecurityPage() {
             />
           </label>
           <label className="block space-y-1">
-            <span className="font-medium">Sign out after (hours)</span>
+            <span className="font-medium">{t("tenant.signOutAfter")}</span>
             <Input
               className="w-32"
               value={hours}
@@ -83,22 +85,21 @@ export function SecurityPage() {
             <div>
               <p className="font-medium">
                 Require two-step sign-in{" "}
-                <Badge variant="secondary">Preview</Badge>
+                <Badge variant="secondary">{t("tenant.preview")}</Badge>
               </p>
               <p className="text-xs text-muted-foreground">
-                Saved but not enforced yet; the sign-in service has no second
-                step today.
+                {t("tenant.twoStepNote")}
               </p>
             </div>
             <Switch
               checked={mfa}
               onCheckedChange={setMfa}
-              aria-label="Require two-step sign-in"
+              aria-label={t("tenant.twoStep")}
             />
           </div>
           {error ? <p className="text-destructive">{error}</p> : null}
           <Button onClick={submit} disabled={save.isPending}>
-            {save.isPending ? "Saving..." : "Save"}
+            {save.isPending ? t("tenant.saving") : t("tenant.save")}
           </Button>
         </ContentPanel>
       ) : null}

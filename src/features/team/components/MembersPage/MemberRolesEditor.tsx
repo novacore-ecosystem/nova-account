@@ -6,6 +6,7 @@ import { Checkbox } from "@novacore-ecosystem/frontend-next-shadcn";
 import type { Member, Role } from "@/services/account/account.types";
 import { errorMessage } from "@/shared/lib/error-message";
 import { GuardedButton } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 interface MemberRolesEditorProps {
   member: Member;
@@ -23,6 +24,7 @@ export function MemberRolesEditor({
   readOnly,
   onSave,
 }: MemberRolesEditorProps) {
+  const t = useT();
   const [selected, setSelected] = useState<string[]>(member.roleIds);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -80,7 +82,7 @@ export function MemberRolesEditor({
                 </span>
                 <span className="block text-xs text-muted-foreground">
                   {beyondYou(r) && !member.roleIds.includes(r.id)
-                    ? "Includes permissions you do not hold"
+                    ? t("team.includesNotHeld")
                     : r.description}
                 </span>
               </span>
@@ -92,18 +94,23 @@ export function MemberRolesEditor({
       <div className="flex items-center gap-2">
         <span className="text-sm text-muted-foreground">
           {dirty
-            ? `${grant.length} to add, ${revoke.length} to remove`
-            : "No changes in roles"}
+            ? t(
+"team.toAddRemove",
+{
+                add: grant.length,
+                remove: revoke.length,
+              })
+            : t("team.noRoleChanges")}
         </span>
         <GuardedButton
           size="sm"
           className="ml-auto"
           allowed={!readOnly}
-          reason="Needs permission to manage the team"
+          reason={t("team.needsTeam")}
           disabled={!dirty || saving}
           onClick={() => void save()}
         >
-          {saving ? "Saving..." : "Save roles"}
+          {saving ? t("team.saving") : t("team.saveRoles")}
         </GuardedButton>
       </div>
     </div>

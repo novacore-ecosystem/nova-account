@@ -33,8 +33,10 @@ import { useCan, useSessionUser } from "@/shared/auth";
 import { Permissions } from "@/shared/authorization/permissions";
 import { useToast } from "@/shared/toast";
 import { ViewOnlyBadge } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 function MemberDetail({ id }: { id: string }) {
+  const t = useT();
   const toast = useToast();
   const user = useSessionUser();
   const canManage = useCan()(Permissions.User.Manage);
@@ -111,18 +113,21 @@ function MemberDetail({ id }: { id: string }) {
         key={String(editing)}
       >
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="access">Access</TabsTrigger>
+          <TabsTrigger value="overview">{t("team.tabOverview")}</TabsTrigger>
+          <TabsTrigger value="access">{t("team.tabAccess")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="mt-3 space-y-4">
           <StatCardRow>
-            <StatCard label="Roles" value={data.roleIds.length} />
+            <StatCard label={t("team.colRoles")} value={data.roleIds.length} />
             <StatCard
-              label="Direct permissions"
+              label={t("team.directPermissions")}
               value={data.extraPermissions.length}
             />
-            <StatCard label="Effective permissions" value={effective.size} />
+            <StatCard
+              label={t("team.effectivePermissions")}
+              value={effective.size}
+            />
           </StatCardRow>
           <dl className="grid max-w-xl grid-cols-2 gap-4 rounded-lg border border-border bg-card p-4 text-sm">
             <div>
@@ -157,15 +162,14 @@ function MemberDetail({ id }: { id: string }) {
                   onSave={(grantRoleIds, revokeRoleIds) =>
                     apply(
                       { grantRoleIds, revokeRoleIds, grant: [], revoke: [] },
-                      "Roles updated")
+                      t("team.rolesUpdated"))
                   }
                 />
               </section>
               <section className="space-y-2">
                 <h3 className="text-sm font-semibold">Direct permissions</h3>
                 <p className="text-xs text-muted-foreground">
-                  On top of roles. Permissions that come from a role are locked
-                  here.
+                  {t("team.directHint")}
                 </p>
                 <PermissionEditor
                   catalog={catalog}
@@ -174,7 +178,7 @@ function MemberDetail({ id }: { id: string }) {
                   scope={scope}
                   held={held}
                   readOnly={!canManage}
-                  readOnlyReason="Needs permission to manage the team"
+                  readOnlyReason={t("team.needsTeam")}
                   onSave={(_app, change) =>
                     apply(
                       {
@@ -183,7 +187,7 @@ function MemberDetail({ id }: { id: string }) {
                         grant: change.grant,
                         revoke: change.revoke,
                       },
-                      "Direct permissions updated")
+                      t("team.directUpdated"))
                   }
                 />
               </section>
@@ -198,6 +202,7 @@ function MemberDetail({ id }: { id: string }) {
 }
 
 export function MemberDetailPage({ id }: { id: string }) {
+  const t = useT();
   return (
     <Suspense fallback={<LoadingState />}>
       <MemberDetail id={id} />

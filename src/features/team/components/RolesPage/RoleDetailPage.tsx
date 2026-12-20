@@ -31,8 +31,10 @@ import { Permissions } from "@/shared/authorization/permissions";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
 import { GuardedButton, ViewOnlyBadge } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 export function RoleDetailPage({ id }: { id: string }) {
+  const t = useT();
   const creating = id === "new";
   const router = useRouter();
   const toast = useToast();
@@ -61,8 +63,8 @@ export function RoleDetailPage({ id }: { id: string }) {
   const isSystem = role.data?.isSystem ?? false;
   const readOnly = !canManage || isSystem;
   const readOnlyReason = isSystem
-    ? "System roles cannot be edited"
-    : "Needs permission to manage roles";
+    ? t("team.systemNotEditable")
+    : t("team.needsRoles");
   const infoDirty =
     creating ||
     name !== role.data?.name ||
@@ -86,7 +88,7 @@ export function RoleDetailPage({ id }: { id: string }) {
   const deleteRole = async () => {
     try {
       await remove.mutateAsync(id);
-      toast.success("Role deleted");
+      toast.success(t("team.roleDeleted"));
       router.replace("/roles");
     } catch (e) {
       setError(errorMessage(e));
@@ -106,15 +108,13 @@ export function RoleDetailPage({ id }: { id: string }) {
         <ArrowLeft className="size-4" /> All roles
       </Link>
       <PageHeader
-        title={creating ? "New role" : (role.data?.name ?? "Role")}
-        description={
-          creating
-            ? "Name the role first, then choose its permissions."
-            : role.data?.description
-        }
+        title={creating ? t("team.newRole") : (role.data?.name ?? "Role")}
+        description={creating ? t("team.nameFirst") : role.data?.description}
         actions={
           <div className="flex items-center gap-2">
-            {isSystem ? <Badge variant="secondary">System role</Badge> : null}
+            {isSystem ? (
+              <Badge variant="secondary">{t("team.systemRole")}</Badge>
+            ) : null}
             {canManage ? null : <ViewOnlyBadge />}
           </div>
         }
@@ -122,7 +122,7 @@ export function RoleDetailPage({ id }: { id: string }) {
 
       <Tabs defaultValue="info">
         <TabsList>
-          <TabsTrigger value="info">Info</TabsTrigger>
+          <TabsTrigger value="info">{t("team.tabInfo")}</TabsTrigger>
           <TabsTrigger value="permissions" disabled={creating}>
             Permissions
             {role.data ? (
@@ -135,7 +135,7 @@ export function RoleDetailPage({ id }: { id: string }) {
 
         <TabsContent value="info" className="mt-3 max-w-xl space-y-4">
           <label className="block space-y-1 text-sm">
-            <span className="font-medium">Name</span>
+            <span className="font-medium">{t("team.roleName")}</span>
             <Input
               value={name}
               disabled={readOnly}
@@ -162,8 +162,8 @@ export function RoleDetailPage({ id }: { id: string }) {
               {saveInfo.isPending
                 ? "Saving..."
                 : creating
-                  ? "Create role"
-                  : "Save info"}
+                  ? t("team.createRole")
+                  : t("team.saveInfo")}
             </GuardedButton>
             {creating ? null : (
               <GuardedButton
@@ -193,7 +193,7 @@ export function RoleDetailPage({ id }: { id: string }) {
                   change,
                   granter: user.permissions,
                 });
-                toast.success(`Permissions saved for ${app}`);
+                toast.success(t("team.permissionsSaved", { app }));
               }}
             />
           ) : null}

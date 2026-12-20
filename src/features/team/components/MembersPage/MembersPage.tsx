@@ -48,6 +48,7 @@ import { Permissions } from "@/shared/authorization/permissions";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
 import { ViewOnlyBadge } from "@/shared/ui";
+import { useT } from "@/shared/i18n";
 
 const STATUS_VARIANT: Record<
   MemberStatus,
@@ -60,9 +61,9 @@ const STATUS_VARIANT: Record<
 };
 
 const VISIBLE_ROLES = 2;
-const NO_RIGHTS = "You do not have permission for this";
 
 export function MembersPage() {
+  const t = useT();
   const router = useRouter();
   const toast = useToast();
   const canManage = useCan()(Permissions.User.Manage);
@@ -99,7 +100,7 @@ export function MembersPage() {
       await action();
       toast.success(done);
     } catch (error) {
-      toast.error("Could not complete", errorMessage(error));
+      toast.error(t("team.error"), errorMessage(error));
     }
   };
 
@@ -108,8 +109,8 @@ export function MembersPage() {
   return (
     <>
       <PageHeader
-        title="Team members"
-        description="People who can sign in to your workspace. Access comes from roles, within what your plan allows."
+        title={t("team.membersTitle")}
+        description={t("team.membersDescription")}
         actions={
           <div className="flex items-center gap-2">
             {canManage ? null : <ViewOnlyBadge />}
@@ -121,20 +122,27 @@ export function MembersPage() {
       />
 
       <StatCardRow className="mb-4">
-        <StatCard label="Total members" value={stats?.total ?? "-"} />
-        <StatCard label="Active" value={stats?.active ?? "-"} tone="success" />
+        <StatCard label={t("team.totalMembers")} value={stats?.total ?? "-"} />
         <StatCard
-          label="Waiting (pending or invited)"
+          label={t("team.statusActive")}
+          value={stats?.active ?? "-"}
+          tone="success"
+        />
+        <StatCard
+          label={t("team.waiting")}
           value={stats ? stats.pending + stats.invited : "-"}
           tone="warning"
         />
-        <StatCard label="Disabled" value={stats?.disabled ?? "-"} />
+        <StatCard
+          label={t("team.statusDisabled")}
+          value={stats?.disabled ?? "-"}
+        />
       </StatCardRow>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Input
-          aria-label="Search members"
-          placeholder="Search by name or email"
+          aria-label={t("team.searchMembers")}
+          placeholder={t("team.searchPlaceholder")}
           className="max-w-xs"
           value={search}
           onChange={event => filter(() => setSearch(event.target.value))}
@@ -148,11 +156,11 @@ export function MembersPage() {
             )
           }
           options={[
-            { value: "all", label: "Any status" },
-            { value: "Active", label: "Active" },
-            { value: "Pending", label: "Pending approval" },
-            { value: "Invited", label: "Invited" },
-            { value: "Disabled", label: "Disabled" },
+            { value: "all", label: t("team.anyStatus") },
+            { value: "Active", label: t("team.statusActive") },
+            { value: "Pending", label: t("team.statusPending") },
+            { value: "Invited", label: t("team.statusInvited") },
+            { value: "Disabled", label: t("team.statusDisabled") },
           ]}
         />
         <Select
@@ -162,7 +170,7 @@ export function MembersPage() {
             filter(() => setRoleId(value === "all" ? "" : value))
           }
           options={[
-            { value: "all", label: "Any role" },
+            { value: "all", label: t("team.anyRole") },
             ...roles.map(r => ({ value: r.id, label: r.name })),
           ]}
         />
@@ -174,8 +182,8 @@ export function MembersPage() {
       ) : null}
       {page && page.items.length === 0 ? (
         <EmptyState
-          title="No members match"
-          description="Try a different search or filter."
+          title={t("team.noMembers")}
+          description={t("team.tryOther")}
         />
       ) : null}
 
@@ -185,13 +193,17 @@ export function MembersPage() {
             <table className="w-full min-w-[44rem] text-sm">
               <thead className="border-b border-border text-left text-xs text-muted-foreground">
                 <tr>
-                  <th className="px-3 py-2 font-medium">Member</th>
-                  <th className="hidden px-3 py-2 font-medium md:table-cell">
-                    Roles
+                  <th className="px-3 py-2 font-medium">
+                    {t("team.colMember")}
                   </th>
-                  <th className="px-3 py-2 font-medium">Status</th>
+                  <th className="hidden px-3 py-2 font-medium md:table-cell">
+                    {t("team.colRoles")}
+                  </th>
+                  <th className="px-3 py-2 font-medium">
+                    {t("team.colStatus")}
+                  </th>
                   <th className="hidden px-3 py-2 font-medium sm:table-cell">
-                    Last sign-in
+                    {t("team.colLastSignIn")}
                   </th>
                   <th className="w-20 px-3 py-2" />
                 </tr>
@@ -211,7 +223,9 @@ export function MembersPage() {
                     <td className="hidden px-3 py-2 md:table-cell">
                       <div className="flex flex-wrap items-center gap-1">
                         {m.roleIds.length === 0 ? (
-                          <span className="text-muted-foreground">No role</span>
+                          <span className="text-muted-foreground">
+                            {t("team.noRole")}
+                          </span>
                         ) : null}
                         {m.roleIds.slice(0, VISIBLE_ROLES).map(id => (
                           <Badge key={id} variant="outline">
@@ -233,22 +247,22 @@ export function MembersPage() {
                     </td>
                     <td className="px-3 py-2">
                       <Badge variant={STATUS_VARIANT[m.status]}>
-                        {m.status}
+                        {t(`team.status${m.status}`)}
                       </Badge>
                     </td>
                     <td className="hidden px-3 py-2 text-muted-foreground sm:table-cell">
                       {m.lastSignInAt ? (
                         <RelativeTime date={m.lastSignInAt} />
                       ) : (
-                        "Never"
+                        t("team.never")
                       )}
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex items-center justify-end gap-1">
                         <button
                           type="button"
-                          aria-label={`Quick view of ${m.name}`}
-                          title="Quick view"
+                          aria-label={t("team.quickViewOf", { name: m.name })}
+                          title={t("team.quickView")}
                           onClick={() => setViewing(m)}
                           className="rounded p-1 hover:bg-accent"
                         >
@@ -258,7 +272,11 @@ export function MembersPage() {
                           <DropdownMenuTrigger asChild>
                             <button
                               type="button"
-                              aria-label={`Actions for ${m.name}`}
+                              aria-label={t(
+"team.actionsFor",
+{
+                                name: m.name,
+                              })}
                               className="rounded p-1 hover:bg-accent"
                             >
                               <MoreHorizontal className="size-4" />
@@ -268,19 +286,19 @@ export function MembersPage() {
                             <DropdownMenuItem
                               onSelect={() => router.push(`/members/${m.id}`)}
                             >
-                              View details
+                              {t("team.viewDetails")}
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onSelect={() =>
                                 router.push(`/members/${m.id}?mode=edit`)
                               }
                             >
-                              Change access
+                              {t("team.changeAccess")}
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             {canManage ? null : (
                               <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                                {NO_RIGHTS}
+                                {t("common.noPermission")}
                               </DropdownMenuLabel>
                             )}
                             {m.status === "Pending" ? (
@@ -289,10 +307,10 @@ export function MembersPage() {
                                 onSelect={() =>
                                   run(
                                     () => approve.mutateAsync(m.id),
-                                    `${m.name} approved`)
+                                    t("team.approved", { name: m.name }))
                                 }
                               >
-                                Approve
+                                {t("team.approve")}
                               </DropdownMenuItem>
                             ) : null}
                             {m.status === "Invited" ? (
@@ -301,10 +319,10 @@ export function MembersPage() {
                                 onSelect={() =>
                                   run(
                                     () => resend.mutateAsync(m.id),
-                                    "Invitation sent again")
+                                    t("team.resent"))
                                 }
                               >
-                                Resend invitation
+                                {t("team.resend")}
                               </DropdownMenuItem>
                             ) : null}
                             {m.status === "Active" ||
@@ -319,18 +337,28 @@ export function MembersPage() {
                                         disabled: m.status === "Active",
                                       }),
                                     m.status === "Active"
-                                      ? `${m.name} disabled`
-                                      : `${m.name} enabled`)
+                                      ? t(
+"team.disabledToast",
+{
+                                          name: m.name,
+                                        })
+                                      : t(
+"team.enabledToast",
+{
+                                          name: m.name,
+                                        }))
                                 }
                               >
-                                {m.status === "Active" ? "Disable" : "Enable"}
+                                {m.status === "Active"
+                                  ? t("team.disable")
+                                  : t("team.enable")}
                               </DropdownMenuItem>
                             ) : null}
                             <DropdownMenuItem
                               disabled={!canManage}
                               onSelect={() => setRemoving(m)}
                             >
-                              Remove
+                              {t("team.remove")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -366,14 +394,14 @@ export function MembersPage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Remove {removing?.name}?</DialogTitle>
-            <DialogDescription>
-              They lose access to every app right away. This cannot be undone.
-            </DialogDescription>
+            <DialogTitle>
+              {t("team.remove")} {removing?.name}?
+            </DialogTitle>
+            <DialogDescription>{t("team.removeDescription")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setRemoving(null)}>
-              Cancel
+              {t("team.cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -381,11 +409,11 @@ export function MembersPage() {
                 if (!removing) return;
                 await run(
                   () => remove.mutateAsync(removing.id),
-                  `${removing.name} removed`);
+                  t("team.removedToast", { name: removing.name }));
                 setRemoving(null);
               }}
             >
-              Remove
+              {t("team.remove")}
             </Button>
           </DialogFooter>
         </DialogContent>

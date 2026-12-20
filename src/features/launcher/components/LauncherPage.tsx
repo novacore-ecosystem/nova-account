@@ -11,8 +11,10 @@ import Link from "next/link";
 import { useMemberStatsQuery } from "@/features/team/api/team.queries";
 import { useTenantQuery } from "@/features/tenant/api/tenant.queries";
 import { SUITE_APPS } from "@/shared/layout/suite-apps";
+import { useT } from "@/shared/i18n";
 
 export function LauncherPage() {
+  const t = useT();
   const tenant = useTenantQuery().data;
   const stats = useMemberStatsQuery().data;
 
@@ -28,19 +30,19 @@ export function LauncherPage() {
   const hasTeam = (stats?.active ?? 0) > 1;
   const hasPending = (stats?.pending ?? 0) > 0;
   const steps = [
-    { label: "Invite your team", done: hasTeam, href: "/members" },
-    { label: "Review pending sign-ups", done: !hasPending, href: "/members" },
-    { label: "Allow your website origins", done: false, href: "/developer" },
+    { label: t("tenant.stepInvite"), done: hasTeam, href: "/members" },
+    { label: t("tenant.stepReview"), done: !hasPending, href: "/members" },
+    { label: t("tenant.stepOrigins"), done: false, href: "/developer" },
   ];
 
   return (
     <>
       <PageHeader
-        title={`Welcome, ${tenant.name}`}
-        description="Open an app or manage your organization."
+        title={t("tenant.welcome", { name: tenant.name })}
+        description={t("tenant.launcherHint")}
       />
       <section
-        aria-label="Your apps"
+        aria-label={t("tenant.yourApps")}
         className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
       >
         {apps.map(app => (
@@ -60,7 +62,7 @@ export function LauncherPage() {
         ))}
       </section>
       <ContentPanel className="max-w-xl space-y-2">
-        <h2 className="font-semibold">Get started</h2>
+        <h2 className="font-semibold">{t("tenant.getStarted")}</h2>
         <ul className="space-y-1.5 text-sm">
           {steps.map(s => (
             <li key={s.label}>

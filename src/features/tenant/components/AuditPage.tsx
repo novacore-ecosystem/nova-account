@@ -11,8 +11,10 @@ import {
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
 import { useAuditQuery } from "@/features/tenant/api/tenant.queries";
+import { useT } from "@/shared/i18n";
 
 export function AuditPage() {
+  const t = useT();
   const query = useAuditQuery();
   const [search, setSearch] = useState("");
   const rows = useMemo(
@@ -31,12 +33,12 @@ export function AuditPage() {
   return (
     <>
       <PageHeader
-        title="Audit log"
-        description="Who changed what in your workspace, newest first."
+        title={t("tenant.auditTitle")}
+        description={t("tenant.auditDescription")}
       />
       <Input
-        aria-label="Search audit log"
-        placeholder="Search the log"
+        aria-label={t("tenant.searchAudit")}
+        placeholder={t("tenant.searchLog")}
         className="mb-4 max-w-xs"
         value={search}
         onChange={e => setSearch(e.target.value)}
@@ -46,17 +48,21 @@ export function AuditPage() {
         <ErrorState onRetry={() => void query.refetch()} />
       ) : null}
       {query.data && rows.length === 0 ? (
-        <EmptyState title="No events" />
+        <EmptyState title={t("tenant.noEvents")} />
       ) : null}
       {rows.length > 0 ? (
         <div className="overflow-x-auto rounded-lg border border-border bg-card">
           <table className="w-full min-w-[36rem] text-sm">
             <thead className="border-b border-border text-left text-xs text-muted-foreground">
               <tr>
-                <th className="px-3 py-2 font-medium">When</th>
-                <th className="px-3 py-2 font-medium">Who</th>
-                <th className="px-3 py-2 font-medium">Action</th>
-                <th className="px-3 py-2 font-medium">Target</th>
+                <th className="px-3 py-2 font-medium">{t("tenant.colWhen")}</th>
+                <th className="px-3 py-2 font-medium">{t("tenant.colWho")}</th>
+                <th className="px-3 py-2 font-medium">
+                  {t("tenant.colAction")}
+                </th>
+                <th className="px-3 py-2 font-medium">
+                  {t("tenant.colTarget")}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

@@ -13,6 +13,7 @@ import type {
   Member,
   PermissionDefinition,
 } from "@/services/account/account.types";
+import { useT } from "@/shared/i18n";
 
 function PermissionChips({
   keys,
@@ -21,8 +22,10 @@ function PermissionChips({
   keys: string[];
   catalog: PermissionDefinition[];
 }) {
+  const t = useT();
+
   if (keys.length === 0)
-    return <p className="text-sm text-muted-foreground">None</p>;
+    return <p className="text-sm text-muted-foreground">{t("team.none")}</p>;
 
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -80,6 +83,7 @@ function RoleRow({
 
 /** Read view of what a member can do: direct permissions and roles */
 export function MemberAccessSummary({ member }: { member: Member }) {
+  const t = useT();
   const catalog = usePermissionsQuery().data ?? [];
   const roles = useRolesQuery().data ?? [];
   const assigned = roles.filter(r => member.roleIds.includes(r.id));
@@ -95,7 +99,7 @@ export function MemberAccessSummary({ member }: { member: Member }) {
       <section className="space-y-2">
         <h3 className="text-sm font-semibold">Roles ({assigned.length})</h3>
         {assigned.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No role</p>
+          <p className="text-sm text-muted-foreground">{t("team.noRole")}</p>
         ) : (
           <ul className="space-y-1.5">
             {assigned.map(r => (

@@ -20,13 +20,14 @@ import type {
 } from "@/services/account/account.types";
 import { GuardedButton } from "@/shared/ui";
 import { errorMessage } from "@/shared/lib/error-message";
+import { useT, type Translator } from "@/shared/i18n";
 
 export const APP_LABEL: Record<string, string> = {
-  account: "Account",
-  wcm: "Website content",
-  cs: "Customer support",
-  "ai-studio": "AI Studio",
-  oms: "Orders and stock",
+  account: "team.appAccount",
+  wcm: "team.appWcm",
+  cs: "team.appCs",
+  "ai-studio": "team.appAiStudio",
+  oms: "team.appOms",
 };
 
 interface PermissionEditorProps {
@@ -46,9 +47,10 @@ interface PermissionEditorProps {
 const reasonFor = (
   key: string,
   scope: Set<string>,
-  held: Set<string>) => {
-  if (!scope.has(key)) return "Not in your plan";
-  if (!held.has(key)) return "You do not hold it";
+  held: Set<string>,
+  t: Translator) => {
+  if (!scope.has(key)) return t("team.notInPlan");
+  if (!held.has(key)) return t("team.notHeld");
   return null;
 };
 
@@ -66,6 +68,7 @@ export function PermissionEditor({
   readOnlyReason,
   onSave,
 }: PermissionEditorProps) {
+  const t = useT();
   const apps = useMemo(
     () => [...new Set(catalog.map(p => p.app))] as AppKey[],
     [catalog]);
@@ -153,14 +156,14 @@ export function PermissionEditor({
             const dirty = dirtyCount(app);
             return (
               <TabsTrigger key={app} value={app} className="gap-1.5">
-                {APP_LABEL[app] ?? app}
+                {APP_LABEL[app] ? t(APP_LABEL[app]) : app}
                 <span className="text-xs text-muted-foreground">
                   {on}/{total.length}
                 </span>
                 {dirty > 0 ? (
                   <span
                     className="size-1.5 rounded-full bg-primary"
-                    aria-label="Unsaved changes"
+                    aria-label={t("team.unsaved")}
                   />
                 ) : null}
               </TabsTrigger>
@@ -168,8 +171,8 @@ export function PermissionEditor({
           })}
         </TabsList>
         <Input
-          aria-label="Search permissions"
-          placeholder="Search permissions"
+          aria-label={t("team.searchPermissions")}
+          placeholder={t("team.searchPermissions")}
           className="ml-auto max-w-56"
           value={search}
           onChange={event => setSearch(event.target.value)}
@@ -183,7 +186,7 @@ export function PermissionEditor({
           <TabsContent key={app} value={app} className="mt-3 space-y-3">
             {modules.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No permission matches the search.
+                {t("team.noPermissionMatch")}
               </p>
             ) : null}
             {modules.map(([module, items]) => {
@@ -191,7 +194,7 @@ export function PermissionEditor({
                 p =>
                   !readOnly &&
                   !inherited[p.key] &&
-                  (granted.has(p.key) || !reasonFor(p.key, scope, held)),
+                  (granted.has(p.key) || !reasonFor(p.key, scope, held, t)),
               );
               const onCount = items.filter(p => isOn(p.key)).length;
               const allOn =
@@ -204,7 +207,7 @@ export function PermissionEditor({
                   <legend className="sr-only">{module}</legend>
                   <div className="flex items-center gap-2 border-b border-border px-3 py-2">
                     <Checkbox
-                      aria-label={`Select all in ${module}`}
+                      aria-label={t("team.selectAll", { module })}
                       disabled={editable.length === 0}
                       checked={
                         allOn ? true : onCount > 0 ? "indeterminate" : false
@@ -224,8 +227,8 @@ export function PermissionEditor({
                     {items.map(p => {
                       const via = inherited[p.key];
                       const reason = via
-                        ? `From role ${via}`
-                        : reasonFor(p.key, scope, held);
+                        ? t("team.fromRole", { via })
+                        : reasonFor(p.key, scope, held, t);
                       const locked =
                         readOnly || !!via || (!!reason && !granted.has(p.key));
                       return (
@@ -263,8 +266,13 @@ export function PermissionEditor({
             <div className="sticky bottom-0 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-background/95 px-3 py-2 backdrop-blur">
               <span className="text-sm text-muted-foreground">
                 {dirty === 0
-                  ? "No changes in this app"
-                  : `${changeOf(app).grant.length} to grant, ${changeOf(app).revoke.length} to revoke`}
+                  ? t("team.noChangesApp")
+                  : t(
+"team.toGrantRevoke",
+{
+                      grant: changeOf(app).grant.length,
+                      revoke: changeOf(app).revoke.length,
+                    })}
               </span>
               {error ? (
                 <span className="text-sm text-destructive">{error}</span>
@@ -276,7 +284,7 @@ export function PermissionEditor({
                   disabled={dirty === 0 || savingApp !== null}
                   onClick={() => discard(app)}
                 >
-                  Discard
+                  {t("team.discard")}
                 </Button>
                 <GuardedButton
                   size="sm"
@@ -286,8 +294,12 @@ export function PermissionEditor({
                   onClick={() => void save(app)}
                 >
                   {savingApp === app
-                    ? "Saving..."
-                    : `Save ${APP_LABEL[app] ?? app}`}
+                    ? t("team.saving")
+                    : t(
+"team.saveApp",
+{
+                        app: APP_LABEL[app] ? t(APP_LABEL[app]) : app,
+                      })}
                 </GuardedButton>
               </div>
             </div>

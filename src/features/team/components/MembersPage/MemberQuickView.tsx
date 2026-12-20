@@ -14,6 +14,7 @@ import {
 
 import { MemberAccessSummary } from "@/features/team/components/MembersPage/MemberAccessSummary";
 import type { Member } from "@/services/account/account.types";
+import { useT } from "@/shared/i18n";
 
 interface MemberQuickViewProps {
   member: Member | null;
@@ -22,6 +23,7 @@ interface MemberQuickViewProps {
 
 /** Side panel with the essentials of one member; the full page has more */
 export function MemberQuickView({ member, onClose }: MemberQuickViewProps) {
+  const t = useT();
   return (
     <Sheet open={!!member} onOpenChange={open => !open && onClose()}>
       <SheetContent
@@ -36,23 +38,29 @@ export function MemberQuickView({ member, onClose }: MemberQuickViewProps) {
             </SheetHeader>
             <dl className="grid grid-cols-2 gap-3 text-sm">
               <div>
-                <dt className="text-xs text-muted-foreground">Status</dt>
+                <dt className="text-xs text-muted-foreground">
+                  {t("team.colStatus")}
+                </dt>
                 <dd>
                   <Badge variant="secondary">{member.status}</Badge>
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-muted-foreground">Last sign-in</dt>
+                <dt className="text-xs text-muted-foreground">
+                  {t("team.colLastSignIn")}
+                </dt>
                 <dd>
                   {member.lastSignInAt ? (
                     <RelativeTime date={member.lastSignInAt} />
                   ) : (
-                    "Never"
+                    t("team.never")
                   )}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-muted-foreground">Joined</dt>
+                <dt className="text-xs text-muted-foreground">
+                  {t("team.joined")}
+                </dt>
                 <dd>
                   <RelativeTime date={member.createdAt} />
                 </dd>

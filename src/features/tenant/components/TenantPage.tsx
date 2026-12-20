@@ -25,8 +25,10 @@ import { SampleDataBadge } from "@/shared/ui";
 import { errorMessage } from "@/shared/lib/error-message";
 import { formatDate } from "@/shared/lib/format";
 import { useToast } from "@/shared/toast";
+import { useT } from "@/shared/i18n";
 
 export function TenantPage() {
+  const t = useT();
   const toast = useToast();
   const query = useTenantQuery();
   const upgrade = useUpgradeMutation();
@@ -37,22 +39,20 @@ export function TenantPage() {
   const submit = async () => {
     try {
       await upgrade.mutateAsync({ plan: "Enterprise", message });
-      toast.success(
-        "Upgrade requested",
-        "The platform team will get back to you");
+      toast.success(t("tenant.upgradeRequested"), t("tenant.platformReply"));
       setOpen(false);
       setMessage("");
     } catch (e) {
-      toast.error("Could not send", errorMessage(e));
+      toast.error(t("tenant.sendFailed"), errorMessage(e));
     }
   };
 
   return (
     <>
       <PageHeader
-        title="Plan & apps"
-        description="What your organization has. The platform team changes the plan and which apps are included."
-        status={<SampleDataBadge label="Sample plan data" />}
+        title={t("tenant.title")}
+        description={t("tenant.description")}
+        status={<SampleDataBadge label={t("tenant.sample")} />}
       />
       {query.isLoading ? <LoadingState /> : null}
       {query.isError ? (
@@ -61,18 +61,18 @@ export function TenantPage() {
       {tenant ? (
         <div className="grid gap-4 lg:grid-cols-2">
           <ContentPanel className="space-y-3">
-            <h2 className="font-semibold">Plan</h2>
+            <h2 className="font-semibold">{t("tenant.plan")}</h2>
             <p className="text-2xl font-semibold">{tenant.plan.name}</p>
             <p className="text-sm text-muted-foreground">
               Renews {formatDate(tenant.plan.renewsAt)}
             </p>
             <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-              Request an upgrade
+              {t("tenant.requestUpgrade")}
             </Button>
           </ContentPanel>
 
           <ContentPanel className="space-y-3">
-            <h2 className="font-semibold">Apps</h2>
+            <h2 className="font-semibold">{t("tenant.apps")}</h2>
             <ul className="space-y-1.5 text-sm">
               {tenant.apps.map(app => (
                 <li
@@ -81,7 +81,7 @@ export function TenantPage() {
                 >
                   {app.name}
                   <Badge variant={app.granted ? "success" : "secondary"}>
-                    {app.granted ? "Included" : "Not in your plan"}
+                    {app.granted ? t("tenant.included") : t("tenant.notInPlan")}
                   </Badge>
                 </li>
               ))}
@@ -89,7 +89,7 @@ export function TenantPage() {
           </ContentPanel>
 
           <ContentPanel className="space-y-3 lg:col-span-2">
-            <h2 className="font-semibold">Usage</h2>
+            <h2 className="font-semibold">{t("tenant.usage")}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               {tenant.usage.map(u => {
                 const ratio = Math.min(
@@ -120,10 +120,8 @@ export function TenantPage() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Request an upgrade</DialogTitle>
-            <DialogDescription>
-              Tell us what you need and we will reply by email.
-            </DialogDescription>
+            <DialogTitle>{t("tenant.requestUpgrade")}</DialogTitle>
+            <DialogDescription>{t("tenant.upgradeHint")}</DialogDescription>
           </DialogHeader>
           <Textarea
             rows={4}
@@ -132,10 +130,10 @@ export function TenantPage() {
           />
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>
-              Cancel
+              {t("tenant.cancel")}
             </Button>
             <Button onClick={submit} disabled={upgrade.isPending}>
-              Send request
+              {t("tenant.sendRequest")}
             </Button>
           </DialogFooter>
         </DialogContent>

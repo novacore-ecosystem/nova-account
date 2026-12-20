@@ -19,6 +19,7 @@ import {
 } from "@/features/team/api/team.queries";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
+import { useT } from "@/shared/i18n";
 
 interface InviteDialogProps {
   open: boolean;
@@ -32,6 +33,7 @@ export function InviteDialog({
   readOnly = false,
   onClose,
 }: InviteDialogProps) {
+  const t = useT();
   const toast = useToast();
   const roles = useRolesQuery().data ?? [];
   const invite = useInviteMutation();
@@ -53,7 +55,7 @@ export function InviteDialog({
   const submit = async () => {
     try {
       await invite.mutateAsync({ email, name, roleIds });
-      toast.success("Invitation sent", email);
+      toast.success(t("team.inviteSent"), email);
       onClose();
     } catch (e) {
       setError(errorMessage(e));
@@ -64,14 +66,12 @@ export function InviteDialog({
     <Dialog open={open} onOpenChange={value => !value && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Invite a team member</DialogTitle>
-          <DialogDescription>
-            They get an email with a link to set a password.
-          </DialogDescription>
+          <DialogTitle>{t("team.inviteTitle")}</DialogTitle>
+          <DialogDescription>{t("team.inviteHint")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3 text-sm">
           <label className="block space-y-1">
-            <span className="font-medium">Email</span>
+            <span className="font-medium">{t("team.email")}</span>
             <Input
               value={email}
               disabled={readOnly}
@@ -79,7 +79,7 @@ export function InviteDialog({
             />
           </label>
           <label className="block space-y-1">
-            <span className="font-medium">Name (optional)</span>
+            <span className="font-medium">{t("team.nameOptional")}</span>
             <Input
               value={name}
               disabled={readOnly}
@@ -109,20 +109,19 @@ export function InviteDialog({
         </div>
         {readOnly ? (
           <p className="text-xs text-muted-foreground">
-            You can look at the form, but inviting needs permission to manage
-            the team.
+            {t("team.inviteNoPermission")}
           </p>
         ) : null}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            {readOnly ? "Close" : "Cancel"}
+            {readOnly ? t("team.close") : "Cancel"}
           </Button>
           {readOnly ? null : (
             <Button
               onClick={submit}
               disabled={!email.trim() || invite.isPending}
             >
-              Send invitation
+              {t("team.sendInvite")}
             </Button>
           )}
         </DialogFooter>

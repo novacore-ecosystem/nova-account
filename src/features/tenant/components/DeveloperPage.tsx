@@ -21,8 +21,10 @@ import {
 } from "@/features/tenant/api/tenant.queries";
 import { errorMessage } from "@/shared/lib/error-message";
 import { useToast } from "@/shared/toast";
+import { useT } from "@/shared/i18n";
 
 export function DeveloperPage() {
+  const t = useT();
   const toast = useToast();
   const keys = useApiKeysQuery().data ?? [];
   const origins = useOriginsQuery().data ?? [];
@@ -39,22 +41,22 @@ export function DeveloperPage() {
       await action();
       toast.success(done);
     } catch (e) {
-      toast.error("Could not complete", errorMessage(e));
+      toast.error(t("tenant.error"), errorMessage(e));
     }
   };
 
   return (
     <>
       <PageHeader
-        title="Developer"
-        description="API keys and the websites allowed to load your widgets."
+        title={t("tenant.devTitle")}
+        description={t("tenant.devDescription")}
       />
       <div className="grid gap-4 lg:grid-cols-2">
         <ContentPanel className="space-y-3">
-          <h2 className="font-semibold">API keys</h2>
+          <h2 className="font-semibold">{t("tenant.apiKeys")}</h2>
           <div className="flex gap-2">
             <Input
-              placeholder="Key name"
+              placeholder={t("tenant.keyName")}
               value={name}
               onChange={e => setName(e.target.value)}
             />
@@ -66,7 +68,7 @@ export function DeveloperPage() {
                   setSecret(created.secret);
                   setName("");
                 } catch (e) {
-                  toast.error("Could not create", errorMessage(e));
+                  toast.error(t("tenant.createFailed"), errorMessage(e));
                 }
               }}
             >
@@ -75,12 +77,10 @@ export function DeveloperPage() {
           </div>
           {secret ? (
             <div className="rounded-md border border-warning/40 bg-warning/10 p-3 text-xs">
-              <p className="font-medium">
-                Copy this key now. It is shown only once.
-              </p>
+              <p className="font-medium">{t("tenant.copyNow")}</p>
               <code className="mt-1 block break-all">{secret}</code>
               <Button variant="ghost" size="sm" onClick={() => setSecret("")}>
-                I saved it
+                {t("tenant.savedIt")}
               </Button>
             </div>
           ) : null}
@@ -102,16 +102,18 @@ export function DeveloperPage() {
                   </span>
                 </span>
                 {k.revoked ? (
-                  <Badge variant="secondary">Revoked</Badge>
+                  <Badge variant="secondary">{t("tenant.revokedBadge")}</Badge>
                 ) : (
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() =>
-                      run(() => revoke.mutateAsync(k.id), "Key revoked")
+                      run(
+                        () => revoke.mutateAsync(k.id),
+                        t("tenant.keyRevoked"))
                     }
                   >
-                    Revoke
+                    {t("tenant.revoke")}
                   </Button>
                 )}
               </li>
@@ -120,9 +122,9 @@ export function DeveloperPage() {
         </ContentPanel>
 
         <ContentPanel className="space-y-3">
-          <h2 className="font-semibold">Allowed origins</h2>
+          <h2 className="font-semibold">{t("tenant.origins")}</h2>
           <p className="text-xs text-muted-foreground">
-            Chat, product and article widgets only load on these websites.
+            {t("tenant.originsHint")}
           </p>
           <div className="flex gap-2">
             <Input
@@ -135,11 +137,11 @@ export function DeveloperPage() {
               onClick={async () => {
                 await run(
                   () => addOrigin.mutateAsync(origin),
-                  "Origin allowed");
+                  t("tenant.originAllowed"));
                 setOrigin("");
               }}
             >
-              Add
+              {t("tenant.add")}
             </Button>
           </div>
           <ul className="space-y-1.5 text-sm">
@@ -154,7 +156,9 @@ export function DeveloperPage() {
                   size="icon"
                   aria-label={`Remove ${o.origin}`}
                   onClick={() =>
-                    run(() => removeOrigin.mutateAsync(o.id), "Origin removed")
+                    run(
+                      () => removeOrigin.mutateAsync(o.id),
+                      t("tenant.originRemoved"))
                   }
                 >
                   <Trash2 className="size-4" />
