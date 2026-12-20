@@ -17,22 +17,30 @@ async function rejects(promise: Promise<unknown>) {
     (error: { code?: string }) => error.code ?? "error");
 }
 
+const noAccess = {
+  grantRoleIds: [],
+  revokeRoleIds: [],
+  grant: [],
+  revoke: [],
+};
+
 beforeEach(() => resetDb());
 
 describe(
   "permission ceiling",
   () => {
     it(
-      "refuses a role holding a permission outside the tenant scope",
+      "refuses a grant outside the tenant scope",
       async () => {
+        const role = await team.saveRoleInfo({
+          id: null,
+          name: "Order clerk",
+          description: "",
+        });
         const code = await rejects(
-          team.saveRole(
-            {
-              id: null,
-              name: "Order clerk",
-              description: "",
-              permissions: ["oms-order:view"],
-            },
+          team.changeRolePermissions(
+            role.id,
+            { grant: ["oms-order:view"], revoke: [] },
             TENANT_SCOPE),
         );
         expect(code).toBe("OutsideScope");
@@ -41,44 +49,62 @@ describe(
     it(
       "refuses a grant the granter does not hold",
       async () => {
+        const role = await team.saveRoleInfo({
+          id: null,
+          name: "Security lead",
+          description: "",
+        });
         const code = await rejects(
-          team.saveRole(
-            {
-              id: null,
-              name: "Security lead",
-              description: "",
-              permissions: ["account-security:manage"],
-            },
+          team.changeRolePermissions(
+            role.id,
+            { grant: ["account-security:manage"], revoke: [] },
             ["account-role:manage"]),
         );
         expect(code).toBe("OutsideScope");
       });
 
     it(
-      "allows a grant inside both the scope and the granter",
+      "applies only the grant and revoke it is given",
       async () => {
-        const role = await team.saveRole(
-          {
-            id: null,
-            name: "Team lead",
-            description: "",
-            permissions: ["account-user:view"],
-          },
-          ["account-user:view", "account-role:manage"]);
-        expect(role.permissions).toEqual(["account-user:view"]);
+        const role = await team.saveRoleInfo({
+          id: null,
+          name: "Team lead",
+          description: "",
+        });
+        const granter = ["account-user:view", "account-role:view"];
+        await team.changeRolePermissions(
+          role.id,
+          { grant: ["account-user:view", "account-role:view"], revoke: [] },
+          granter);
+        const changed = await team.changeRolePermissions(
+          role.id,
+          { grant: [], revoke: ["account-role:view"] },
+          granter);
+        expect(changed.permissions).toEqual(["account-user:view"]);
       });
 
     it(
-      "applies the same check to extra permissions on a member",
+      "applies the same check to direct permissions of a member",
       async () => {
         const code = await rejects(
-          team.setMemberAccess(
+          team.changeMemberAccess(
             "usr-kai",
-            [],
-            ["oms-stock:manage"],
+            { ...noAccess, grant: ["oms-stock:manage"] },
             TENANT_SCOPE),
         );
         expect(code).toBe("OutsideScope");
+      });
+
+    it(
+      "keeps system roles read only",
+      async () => {
+        const code = await rejects(
+          team.changeRolePermissions(
+            "role-owner",
+            { grant: [], revoke: ["account-user:view"] },
+            TENANT_SCOPE),
+        );
+        expect(code).toBe("SystemRole");
       });
   });
 
@@ -97,5 +123,64 @@ describe(
         expect(await rejects(team.approve("usr-kai"))).toBe("NotPending");
         const approved = await team.approve("usr-zed");
         expect(approved.status).toBe("Active");
+      });
+
+    it(
+      "pages the result and reports the total",
+      async () => {
+        const first = await team.searchMembers({
+          search: "",
+          status: "",
+          roleId: "",
+          pageNumber: 1,
+          pageSize: 10,
+        });
+        const stats = await team.getMemberStats();
+        expect(first.items).toHaveLength(10);
+        expect(first.total).toBe(stats.total);
+        expect(stats.total).toBeGreaterThan(30);
+      });
+
+    it(
+      "filters by status and role",
+      async () => {
+        const result = await team.searchMembers({
+          search: "",
+          status: "Disabled",
+          roleId: "",
+          pageNumber: 1,
+          pageSize: 100,
+        });
+        expect(result.items.every(m => m.status === "Disabled")).toBe(true);
+      });
+
+    it(
+      "changes roles by grant and revoke",
+      async () => {
+        const changed = await team.changeMemberAccess(
+          "usr-kai",
+          {
+            ...noAccess,
+            grantRoleIds: ["role-viewer"],
+            revokeRoleIds: ["role-editor"],
+          },
+          TENANT_SCOPE);
+        expect(changed.roleIds).toEqual(["role-viewer"]);
+      });
+  });
+
+describe(
+  "roles",
+  () => {
+    it(
+      "lists counts without the permission keys",
+      async () => {
+        const page = await team.searchRoles({
+          search: "",
+          pageNumber: 1,
+          pageSize: 5,
+        });
+        expect(page.items[0]).not.toHaveProperty("permissions");
+        expect(page.items[0]?.permissionCount).toBeGreaterThan(0);
       });
   });
