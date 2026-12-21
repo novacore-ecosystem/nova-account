@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { mockTeamService as team } from "@/services/account/mock/mock-team.service";
-import { TENANT_SCOPE } from "@/services/account/mock/seed";
+import { mockTeamService as team } from "./mock-team.service";
+import { TENANT_SCOPE } from "./seed";
 import { resetDb } from "@/services/mock/mock-db";
 
 vi.mock(

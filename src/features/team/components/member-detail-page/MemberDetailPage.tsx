@@ -25,9 +25,9 @@ import {
   usePermissionsQuery,
   useRolesQuery,
 } from "@/features/team/api/team.queries";
-import { MemberAccessSummary } from "@/features/team/components/MembersPage/MemberAccessSummary";
-import { MemberRolesEditor } from "@/features/team/components/MembersPage/MemberRolesEditor";
-import { PermissionEditor } from "@/features/team/components/PermissionEditor";
+import { MemberAccessSummary } from "@/features/team/shared/components/member-access-summary";
+import { MemberRolesEditor } from "./components/member-roles-editor";
+import { PermissionEditor } from "@/features/team/shared/components/permission-editor";
 import { useTenantQuery } from "@/features/tenant/api/tenant.queries";
 import { useCan, useSessionUser } from "@/shared/auth";
 import { Permissions } from "@/shared/authorization/permissions";

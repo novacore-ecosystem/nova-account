@@ -24,7 +24,7 @@ import {
   useRoleQuery,
   useSaveRoleInfoMutation,
 } from "@/features/team/api/team.queries";
-import { PermissionEditor } from "@/features/team/components/PermissionEditor";
+import { PermissionEditor } from "@/features/team/shared/components/permission-editor";
 import { useTenantQuery } from "@/features/tenant/api/tenant.queries";
 import { useCan, useSessionUser } from "@/shared/auth";
 import { Permissions } from "@/shared/authorization/permissions";

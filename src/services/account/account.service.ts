@@ -18,7 +18,7 @@ import type {
   SecuritySettings,
   TenantInfo,
   UpgradeRequest,
-} from "@/services/account/account.types";
+} from "./account.types";
 
 /** Team, roles and permissions of the signed-in tenant */
 export interface TeamService {

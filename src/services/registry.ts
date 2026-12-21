@@ -1,9 +1,9 @@
 import type {
   TeamService,
   TenantService,
-} from "@/services/account/account.service";
-import { mockTeamService } from "@/services/account/mock/mock-team.service";
-import { mockTenantService } from "@/services/account/mock/mock-tenant.service";
+} from "./account/account.service";
+import { mockTeamService } from "./account/mock/mock-team.service";
+import { mockTenantService } from "./account/mock/mock-tenant.service";
 
 export interface Services {
   team: TeamService;

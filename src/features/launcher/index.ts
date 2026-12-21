@@ -1,1 +1,1 @@
-export { LauncherPage } from "@/features/launcher/components/LauncherPage";
+export { LauncherPage } from "./components/launcher-page";

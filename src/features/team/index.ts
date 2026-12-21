@@ -1,6 +1,6 @@
-export { MembersPage } from "@/features/team/components/MembersPage";
-export { MemberDetailPage } from "@/features/team/components/MembersPage";
+export { MembersPage } from "./components/members-page";
+export { MemberDetailPage } from "./components/members-page";
 export {
   RolesPage,
   RoleDetailPage,
-} from "@/features/team/components/RolesPage";
+} from "./components/roles-page";

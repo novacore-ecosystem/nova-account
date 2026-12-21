@@ -1,4 +1,4 @@
-export { AuditPage } from "@/features/tenant/components/AuditPage";
-export { DeveloperPage } from "@/features/tenant/components/DeveloperPage";
-export { SecurityPage } from "@/features/tenant/components/SecurityPage";
-export { TenantPage } from "@/features/tenant/components/TenantPage";
+export { AuditPage } from "./components/audit-page";
+export { DeveloperPage } from "./components/developer-page";
+export { SecurityPage } from "./components/security-page";
+export { TenantPage } from "./components/tenant-page";

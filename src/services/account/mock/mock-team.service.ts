@@ -13,7 +13,7 @@ import {
   nextId,
   type MockDb,
 } from "@/services/mock/mock-db";
-import { PERMISSION_CATALOG } from "@/services/account/mock/seed";
+import { PERMISSION_CATALOG } from "./seed";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

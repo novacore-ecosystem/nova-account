@@ -8,7 +8,7 @@ import {
   PasswordInput,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
-import { useLoginPage } from "@/features/auth/components/LoginPage/useLoginPage";
+import { useLoginPage } from "./useLoginPage";
 import { Form } from "@/shared/forms";
 import { useT } from "@/shared/i18n";
 

@@ -29,8 +29,8 @@ import {
   StatCardRow,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
-import { InviteDialog } from "@/features/team/components/MembersPage/InviteDialog";
-import { MemberQuickView } from "@/features/team/components/MembersPage/MemberQuickView";
+import { InviteDialog } from "./components/invite-dialog";
+import { MemberQuickView } from "./components/member-quick-view";
 import type { MemberStatus } from "@/services/account/account.types";
 import { ViewOnlyBadge } from "@/shared/ui";
 import { useT } from "@/shared/i18n";

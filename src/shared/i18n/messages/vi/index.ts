@@ -1,10 +1,10 @@
-import { suite } from "@/shared/i18n/messages/vi/suite";
-import { login } from "@/shared/i18n/messages/vi/login";
-import { tenant } from "@/shared/i18n/messages/vi/tenant";
-import { team } from "@/shared/i18n/messages/vi/team";
+import { suite } from "./suite";
+import { login } from "./login";
+import { tenant } from "./tenant";
+import { team } from "./team";
 import type { en } from "@/shared/i18n/messages/en";
-import { common } from "@/shared/i18n/messages/vi/common";
-import { shell } from "@/shared/i18n/messages/vi/shell";
+import { common } from "./common";
+import { shell } from "./shell";
 import type { Messages } from "@/shared/i18n/messages/types";
 
 export const vi: Messages<typeof en> = {

@@ -12,7 +12,7 @@ import {
   SheetTitle,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
-import { MemberAccessSummary } from "@/features/team/components/MembersPage/MemberAccessSummary";
+import { MemberAccessSummary } from "@/features/team/shared/components/member-access-summary";
 import type { Member } from "@/services/account/account.types";
 import { useT } from "@/shared/i18n";
 
