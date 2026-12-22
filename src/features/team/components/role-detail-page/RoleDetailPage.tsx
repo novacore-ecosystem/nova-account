@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import {
   Badge,
@@ -17,83 +15,37 @@ import {
   Textarea,
 } from "@novacore-ecosystem/frontend-next-shadcn";
 
-import {
-  useDeleteRoleMutation,
-  usePermissionsQuery,
-  useRolePermissionsMutation,
-  useRoleQuery,
-  useSaveRoleInfoMutation,
-} from "@/features/team/api/team.queries";
 import { PermissionEditor } from "@/features/team/shared/components/permission-editor";
-import { useTenantQuery } from "@/features/tenant/api/tenant.queries";
-import { useCan, useSessionUser } from "@/shared/auth";
-import { Permissions } from "@/shared/authorization/permissions";
-import { errorMessage } from "@/shared/lib/error-message";
-import { useToast } from "@/shared/toast";
 import { GuardedButton, ViewOnlyBadge } from "@/shared/ui";
 import { useT } from "@/shared/i18n";
+import { useRoleDetailPage } from "./useRoleDetailPage";
 
-export function RoleDetailPage({ id }: { id: string }) {
+export function RoleDetailPage(props: { id: string }) {
   const t = useT();
-  const creating = id === "new";
-  const router = useRouter();
-  const toast = useToast();
-  const user = useSessionUser();
-  const canManage = useCan()(Permissions.Role.Manage);
-  const role = useRoleQuery(id, !creating);
-  const catalog = usePermissionsQuery().data ?? [];
-  const tenant = useTenantQuery().data;
-  const saveInfo = useSaveRoleInfoMutation();
-  const savePermissions = useRolePermissionsMutation();
-  const remove = useDeleteRoleMutation();
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [error, setError] = useState("");
-
-  useEffect(
-    () => {
-      setName(role.data?.name ?? "");
-      setDescription(role.data?.description ?? "");
-    },
-    [role.data?.name, role.data?.description]);
-
-  const scope = useMemo(() => new Set(tenant?.scope ?? []), [tenant]);
-  const held = useMemo(() => new Set(user.permissions), [user.permissions]);
-
-  const isSystem = role.data?.isSystem ?? false;
-  const readOnly = !canManage || isSystem;
-  const readOnlyReason = isSystem
-    ? t("team.systemNotEditable")
-    : t("team.needsRoles");
-  const infoDirty =
-    creating ||
-    name !== role.data?.name ||
-    description !== role.data?.description;
-
-  const submitInfo = async () => {
-    setError("");
-    try {
-      const saved = await saveInfo.mutateAsync({
-        id: creating ? null : id,
-        name,
-        description,
-      });
-      toast.success(creating ? `Created ${saved.name}` : `Saved ${saved.name}`);
-      if (creating) router.replace(`/roles/${saved.id}`);
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  };
-
-  const deleteRole = async () => {
-    try {
-      await remove.mutateAsync(id);
-      toast.success(t("team.roleDeleted"));
-      router.replace("/roles");
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  };
+  const { id } = props;
+  const {
+    creating,
+    toast,
+    user,
+    canManage,
+    role,
+    catalog,
+    saveInfo,
+    savePermissions,
+    name,
+    setName,
+    description,
+    setDescription,
+    error,
+    scope,
+    held,
+    isSystem,
+    readOnly,
+    readOnlyReason,
+    infoDirty,
+    submitInfo,
+    deleteRole,
+  } = useRoleDetailPage(props);
 
   if (!creating && role.isLoading) return <LoadingState />;
   if (!creating && role.isError)
