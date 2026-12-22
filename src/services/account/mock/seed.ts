@@ -55,42 +55,42 @@ const p = (
 
 export const PERMISSION_CATALOG: PermissionDefinition[] = [
   p(
-    "account-user:view",
+    "account-service:users:view",
     "account",
     "View team",
     "See members and invitations"),
   p(
-    "account-user:manage",
+    "account-service:users:manage",
     "account",
     "Manage team",
     "Invite, approve, disable and remove members"),
   p(
-    "account-role:view",
+    "account-service:roles:view",
     "account",
     "View roles",
     "See roles and permissions"),
   p(
-    "account-role:manage",
+    "account-service:roles:manage",
     "account",
     "Manage roles",
     "Create and edit roles"),
   p(
-    "account-tenant:view",
+    "account-service:tenants:view",
     "account",
     "View plan and apps",
     "See the plan, apps and usage"),
   p(
-    "account-security:manage",
+    "account-service:security:manage",
     "account",
     "Manage security",
     "Change security settings"),
   p(
-    "account-audit:view",
+    "account-service:audit:view",
     "account",
     "View audit log",
     "Read the tenant audit log"),
   p(
-    "account-apikey:manage",
+    "account-service:api-keys:manage",
     "account",
     "Manage API keys",
     "Create keys and allowed origins"),
@@ -246,7 +246,7 @@ const baseRoles = (): Role[] => [
     name: "Team Manager",
     description: "Runs the team, content and support",
     permissions: TENANT_SCOPE.filter(
-      k => !k.startsWith("account-security") && k !== "account-apikey:manage",
+      k => !k.startsWith("account-security") && k !== "account-service:api-keys:manage",
     ),
     isSystem: false,
   },
@@ -495,13 +495,13 @@ const EXTRA_ROLE_NAMES = [
   ["Support Lead", ["cs-"]],
   ["Support Trainee", ["cs-conversation:view", "cs-request:view"]],
   ["Mailbox Operator", ["cs-mailbox", "cs-request:view"]],
-  ["Analyst", ["cs-analytics", "account-audit:view"]],
+  ["Analyst", ["cs-analytics", "account-service:audit:view"]],
   ["AI Curator", ["ai-context", "ai-marketplace"]],
   ["AI Operator", ["ai-config", "ai-context:view"]],
-  ["Billing Contact", ["account-tenant:view", "account-audit:view"]],
-  ["Developer", ["account-apikey", "account-tenant:view"]],
-  ["Auditor", ["account-audit:view", "account-user:view"]],
-  ["Regional Manager", ["account-user:view", "content:view", "cs-"]],
+  ["Billing Contact", ["account-service:tenants:view", "account-service:audit:view"]],
+  ["Developer", ["account-apikey", "account-service:tenants:view"]],
+  ["Auditor", ["account-service:audit:view", "account-service:users:view"]],
+  ["Regional Manager", ["account-service:users:view", "content:view", "cs-"]],
 ] as const;
 
 export const seedRoles = (): Role[] => [

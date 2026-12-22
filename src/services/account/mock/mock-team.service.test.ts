@@ -57,8 +57,8 @@ describe(
         const code = await rejects(
           team.changeRolePermissions(
             role.id,
-            { grant: ["account-security:manage"], revoke: [] },
-            ["account-role:manage"]),
+            { grant: ["account-service:security:manage"], revoke: [] },
+            ["account-service:roles:manage"]),
         );
         expect(code).toBe("OutsideScope");
       });
@@ -71,16 +71,16 @@ describe(
           name: "Team lead",
           description: "",
         });
-        const granter = ["account-user:view", "account-role:view"];
+        const granter = ["account-service:users:view", "account-service:roles:view"];
         await team.changeRolePermissions(
           role.id,
-          { grant: ["account-user:view", "account-role:view"], revoke: [] },
+          { grant: ["account-service:users:view", "account-service:roles:view"], revoke: [] },
           granter);
         const changed = await team.changeRolePermissions(
           role.id,
-          { grant: [], revoke: ["account-role:view"] },
+          { grant: [], revoke: ["account-service:roles:view"] },
           granter);
-        expect(changed.permissions).toEqual(["account-user:view"]);
+        expect(changed.permissions).toEqual(["account-service:users:view"]);
       });
 
     it(
@@ -101,7 +101,7 @@ describe(
         const code = await rejects(
           team.changeRolePermissions(
             "role-owner",
-            { grant: [], revoke: ["account-user:view"] },
+            { grant: [], revoke: ["account-service:users:view"] },
             TENANT_SCOPE),
         );
         expect(code).toBe("SystemRole");
