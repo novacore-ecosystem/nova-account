@@ -25,6 +25,9 @@ yarn typecheck && yarn lint && yarn test && yarn build
 yarn format
 ```
 
+## Run against the local backend
+`yarn start` (production build) needs `API_BASE_URL=http://localhost:5000` in `.env`, otherwise sign-in answers "API proxy is not configured". For a real sign-in set `AUTH_MODE=accounts` and either `TENANT_CLIENT_KEY` (fixed tenant) or leave it empty to pick a tenant at sign-in (needs `APP_CODE`). Port 3003.
+
 ## Demo sign-in (`AUTH_MODE=mock`, never accepted in production builds)
 `owner` (all permissions in the tenant scope), `manager` (no security or API keys), `viewer` (read only).
 Any non-empty password works. Use the profile menu to reset demo data.
