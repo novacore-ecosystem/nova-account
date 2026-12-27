@@ -1,7 +1,7 @@
 import { type NextRequest } from "next/server";
 
 import { accountAcceptInvitation } from "@/shared/auth/server/account-auth.adapter";
-import { resolveAuthMode, serverEnv } from "@/shared/lib/env";
+import { resolveAuthMode } from "@/shared/lib/env";
 
 interface AcceptBody {
   identifier?: string;
