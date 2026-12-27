@@ -11,4 +11,5 @@ export const login = {
   devAccounts: "Development accounts (mock sign-in, any password)",
   usernameRequired: "Enter your username",
   passwordRequired: "Enter your password",
+  haveInvitation: "I have an invitation code",
 } as const;

@@ -1,5 +1,6 @@
 import { suite } from "./suite";
 import { login } from "./login";
+import { invitation } from "./invitation";
 import { tenant } from "./tenant";
 import { team } from "./team";
 import type { en } from "@/shared/i18n/messages/en";
@@ -13,5 +14,6 @@ export const vi: Messages<typeof en> = {
   team,
   tenant,
   login,
+  invitation,
   suite,
 };

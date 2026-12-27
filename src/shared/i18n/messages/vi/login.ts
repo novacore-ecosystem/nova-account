@@ -14,4 +14,5 @@ export const login: Messages<typeof en> = {
   devAccounts: "Tài khoản phát triển (đăng nhập giả lập, mật khẩu bất kỳ)",
   usernameRequired: "Nhập tên đăng nhập",
   passwordRequired: "Nhập mật khẩu",
+  haveInvitation: "Tôi có mã mời",
 };

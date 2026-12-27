@@ -26,3 +26,10 @@ export const serverEnv = {
   tenantClientKey: () => process.env.TENANT_CLIENT_KEY ?? "",
   appCode: () => process.env.APP_CODE ?? "",
 };
+
+/** App code the sign-in screens look tenants up with; null when no tenant step is needed */
+export function pickableTenantAppCode(): string | null {
+  const needsTenant = resolveAuthMode() === "accounts" && !serverEnv.tenantClientKey();
+
+  return needsTenant ? serverEnv.appCode() || null : null;
+}

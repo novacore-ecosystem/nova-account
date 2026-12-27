@@ -1,0 +1,16 @@
+export const invitation = {
+  title: "Accept your invitation",
+  hint: "Enter the code from the invitation email and choose a password.",
+  email: "Email",
+  code: "Invitation code",
+  password: "New password",
+  confirmPassword: "Repeat the password",
+  submit: "Set password",
+  done: "Your password is set, you can sign in now.",
+  backToSignIn: "Back to sign in",
+  failed: "The code is invalid or expired. Check the email and the tenant.",
+  emailInvalid: "Enter the invited email",
+  codeRequired: "Enter the code",
+  passwordLength: "Use 8 to 200 characters",
+  passwordMismatch: "The passwords do not match",
+} as const;

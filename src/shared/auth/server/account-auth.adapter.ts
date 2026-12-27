@@ -24,14 +24,7 @@ export async function accountLogin(
   const origin = serverApiOrigin();
   if (!origin) return { error: "API proxy is not configured", status: 500 };
 
-  const headers: Record<string, string> = {
-    "content-type": "application/json",
-    accept: "application/json",
-  };
-  const clientKey = serverEnv.tenantClientKey() || pickedClientKey;
-  const appCode = serverEnv.appCode();
-  if (clientKey) headers["x-tenant-client-key"] = clientKey;
-  if (appCode) headers["x-app-key"] = appCode;
+  const headers = clientHeaders(pickedClientKey);
 
   let upstream: Response;
   try {
@@ -56,6 +49,54 @@ export async function accountLogin(
       status: upstream.ok ? 401 : upstream.status,
     };
   return { data: envelope?.data };
+}
+
+/** Sets the password of an invited account with the emailed code */
+export async function accountAcceptInvitation(
+  body: { identifier: string; code: string; password: string },
+  pickedClientKey?: string,
+): Promise<{ error: string; status: number } | null> {
+  const origin = serverApiOrigin();
+  if (!origin) return { error: "API proxy is not configured", status: 500 };
+
+  let upstream: Response;
+  try {
+    upstream = await fetch(
+      `${origin}/api/accounts/auth/accept-invitation`,
+      {
+        method: "POST",
+        headers: clientHeaders(pickedClientKey),
+        body: JSON.stringify(body),
+        cache: "no-store",
+        signal: AbortSignal.timeout(30_000),
+      });
+  } catch {
+    return { error: "Backend is unreachable", status: 502 };
+  }
+
+  const envelope = (await upstream
+    .json()
+    .catch(() => null)) as LoginEnvelope | null;
+  if (upstream.ok && envelope?.success) return null;
+
+  return {
+    error: envelope?.message ?? "Request failed",
+    status: upstream.ok ? 400 : upstream.status,
+  };
+}
+
+/** Headers that tell the account service which tenant and app call it */
+function clientHeaders(pickedClientKey?: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    accept: "application/json",
+  };
+  const clientKey = serverEnv.tenantClientKey() || pickedClientKey;
+  const appCode = serverEnv.appCode();
+  if (clientKey) headers["x-tenant-client-key"] = clientKey;
+  if (appCode) headers["x-app-key"] = appCode;
+
+  return headers;
 }
 
 const SOAP = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims";

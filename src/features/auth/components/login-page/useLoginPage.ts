@@ -1,12 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { authService } from "@/features/auth/api/auth.service";
-import { createTenantDirectoryService } from "@/features/auth/api/tenant-directory.service";
-import type { TenantOption } from "@novacore-ecosystem/frontend-next-shadcn";
 import { loginSchema, type LoginFormValues } from "@/features/auth/auth.schema";
+import { useTenantPick } from "@/features/auth/shared";
 import { useAppForm } from "@/shared/forms";
 import { useT } from "@/shared/i18n";
 import { errorMessage } from "@/shared/lib/error-message";
@@ -21,13 +20,15 @@ export function useLoginPage(tenantAppCode: string | null) {
     });
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [selectedTenant, setSelectedTenant] = useState<TenantOption | null>(null);
-  const tenantDirectory = useMemo(
-    () => tenantAppCode ? createTenantDirectoryService(tenantAppCode) : null,
-    [tenantAppCode]);
+  const {
+    tenantDirectory,
+    selectedTenant,
+    setSelectedTenant,
+    isTenantMissing,
+  } = useTenantPick(tenantAppCode);
 
   const submit = async (values: LoginFormValues) => {
-    if (tenantDirectory && !selectedTenant?.clientKey) {
+    if (isTenantMissing) {
       setError(t("login.tenantRequired"));
       return;
     }
