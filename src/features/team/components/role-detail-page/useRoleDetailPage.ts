@@ -23,7 +23,13 @@ export function useRoleDetailPage({ id }: { id: string }) {
   const router = useRouter();
   const toast = useToast();
   const user = useSessionUser();
-  const canManage = useCan()(Permissions.Role.Manage);
+  const can = useCan();
+  const canSave = can(creating
+    ? Permissions.Role.Create
+    : Permissions.Role.Update);
+  const canDelete = can(Permissions.Role.Delete);
+  const canAssign = can(Permissions.Role.AssignPermission);
+  const canManage = canSave || canDelete || canAssign;
   const role = useRoleQuery(id, !creating);
   const catalog = usePermissionsQuery().data ?? [];
   const tenant = useTenantQuery().data;
@@ -43,7 +49,7 @@ export function useRoleDetailPage({ id }: { id: string }) {
   const held = useMemo(() => new Set(user.permissions), [user.permissions]);
 
   const isSystem = role.data?.isSystem ?? false;
-  const readOnly = !canManage || isSystem;
+  const readOnly = !canSave || isSystem;
   const readOnlyReason = isSystem
     ? t("team.systemNotEditable")
     : t("team.needsRoles");
@@ -95,6 +101,8 @@ export function useRoleDetailPage({ id }: { id: string }) {
     held,
     isSystem,
     readOnly,
+    canDelete,
+    canAssign,
     readOnlyReason,
     infoDirty,
     submitInfo,

@@ -55,25 +55,60 @@ const p = (
 
 export const PERMISSION_CATALOG: PermissionDefinition[] = [
   p(
-    "account-service:users:view",
+    "account-service:accounts:view",
     "account",
     "View team",
     "See members and invitations"),
   p(
-    "account-service:users:manage",
+    "account-service:accounts:invite",
     "account",
-    "Manage team",
-    "Invite, approve, disable and remove members"),
+    "Invite members",
+    "Invite people and send invitations again"),
+  p(
+    "account-service:accounts:approve",
+    "account",
+    "Approve members",
+    "Approve accounts that wait"),
+  p(
+    "account-service:accounts:update",
+    "account",
+    "Disable members",
+    "Disable and enable members"),
+  p(
+    "account-service:accounts:assign-role",
+    "account",
+    "Assign roles",
+    "Give and take roles"),
+  p(
+    "account-service:users:delete",
+    "account",
+    "Remove members",
+    "Remove a member"),
   p(
     "account-service:roles:view",
     "account",
     "View roles",
     "See roles and permissions"),
   p(
-    "account-service:roles:manage",
+    "account-service:roles:create",
     "account",
-    "Manage roles",
-    "Create and edit roles"),
+    "Create roles",
+    "Add a role"),
+  p(
+    "account-service:roles:update",
+    "account",
+    "Edit roles",
+    "Rename and translate roles"),
+  p(
+    "account-service:roles:delete",
+    "account",
+    "Delete roles",
+    "Remove a role"),
+  p(
+    "account-service:roles:assign-permission",
+    "account",
+    "Change role permissions",
+    "Choose what a role may do"),
   p(
     "account-service:tenants:view",
     "account",
@@ -500,8 +535,8 @@ const EXTRA_ROLE_NAMES = [
   ["AI Operator", ["ai-config", "ai-context:view"]],
   ["Billing Contact", ["account-service:tenants:view", "account-service:audit:view"]],
   ["Developer", ["account-apikey", "account-service:tenants:view"]],
-  ["Auditor", ["account-service:audit:view", "account-service:users:view"]],
-  ["Regional Manager", ["account-service:users:view", "content:view", "cs-"]],
+  ["Auditor", ["account-service:audit:view", "account-service:accounts:view"]],
+  ["Regional Manager", ["account-service:accounts:view", "content:view", "cs-"]],
 ] as const;
 
 export const seedRoles = (): Role[] => [

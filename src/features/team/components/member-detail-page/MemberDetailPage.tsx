@@ -39,7 +39,7 @@ function MemberDetail({ id }: { id: string }) {
   const t = useT();
   const toast = useToast();
   const user = useSessionUser();
-  const canManage = useCan()(Permissions.User.Manage);
+  const canManage = useCan()(Permissions.Account.AssignRole);
   const editing = useSearchParams().get("mode") === "edit";
   const member = useMemberQuery(id);
   const rolesData = useRolesQuery().data;

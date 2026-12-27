@@ -23,7 +23,12 @@ export function useMembersPage() {
   const t = useT();
   const router = useRouter();
   const toast = useToast();
-  const canManage = useCan()(Permissions.User.Manage);
+  const can = useCan();
+  const canInvite = can(Permissions.Account.Invite);
+  const canApprove = can(Permissions.Account.Approve);
+  const canDisable = can(Permissions.Account.Update);
+  const canRemove = can(Permissions.User.Delete);
+  const canManage = canInvite || canApprove || canDisable || canRemove;
   const roles = useRolesQuery().data ?? [];
   const stats = useMemberStatsQuery().data;
   const approve = useApproveMutation();
@@ -66,6 +71,10 @@ export function useMembersPage() {
   return {
     router,
     canManage,
+    canInvite,
+    canApprove,
+    canDisable,
+    canRemove,
     roles,
     stats,
     approve,

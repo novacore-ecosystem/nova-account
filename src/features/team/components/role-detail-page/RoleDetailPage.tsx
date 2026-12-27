@@ -41,6 +41,8 @@ export function RoleDetailPage(props: { id: string }) {
     held,
     isSystem,
     readOnly,
+    canDelete,
+    canAssign,
     readOnlyReason,
     infoDirty,
     submitInfo,
@@ -120,7 +122,7 @@ export function RoleDetailPage(props: { id: string }) {
             {creating ? null : (
               <GuardedButton
                 variant="outline"
-                allowed={!readOnly}
+                allowed={canDelete && !isSystem}
                 reason={readOnlyReason}
                 onClick={() => void deleteRole()}
               >
@@ -137,7 +139,7 @@ export function RoleDetailPage(props: { id: string }) {
               baseline={role.data.permissions}
               scope={scope}
               held={held}
-              readOnly={readOnly}
+              readOnly={!canAssign || isSystem}
               readOnlyReason={readOnlyReason}
               onSave={async (app, change) => {
                 await savePermissions.mutateAsync({

@@ -9,7 +9,7 @@ export default async function Page({
 }) {
   const { id } = await params;
   return (
-    <RequireAccess permission={Permissions.User.View}>
+    <RequireAccess permission={Permissions.Account.View}>
       <MemberDetailPage id={id} />
     </RequireAccess>
   );

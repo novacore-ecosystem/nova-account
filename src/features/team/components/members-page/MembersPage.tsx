@@ -53,6 +53,10 @@ export function MembersPage() {
   const {
     router,
     canManage,
+    canInvite,
+    canApprove,
+    canDisable,
+    canRemove,
     roles,
     stats,
     approve,
@@ -276,7 +280,7 @@ export function MembersPage() {
                             )}
                             {m.status === "Pending" ? (
                               <DropdownMenuItem
-                                disabled={!canManage}
+                                disabled={!canApprove}
                                 onSelect={() =>
                                   run(
                                     () => approve.mutateAsync(m.id),
@@ -289,7 +293,7 @@ export function MembersPage() {
                             ) : null}
                             {m.status === "Invited" ? (
                               <DropdownMenuItem
-                                disabled={!canManage}
+                                disabled={!canInvite}
                                 onSelect={() =>
                                   run(
                                     () => resend.mutateAsync(m.id),
@@ -303,7 +307,7 @@ export function MembersPage() {
                             {m.status === "Active" ||
                             m.status === "Disabled" ? (
                               <DropdownMenuItem
-                                disabled={!canManage}
+                                disabled={!canDisable}
                                 onSelect={() =>
                                   run(
                                     () =>
@@ -327,7 +331,7 @@ export function MembersPage() {
                               </DropdownMenuItem>
                             ) : null}
                             <DropdownMenuItem
-                              disabled={!canManage}
+                              disabled={!canRemove}
                               onSelect={() => setRemoving(m)}
                             >
                               {t("team.remove")}
@@ -355,7 +359,7 @@ export function MembersPage() {
 
       <InviteDialog
         open={inviting}
-        readOnly={!canManage}
+        readOnly={!canInvite}
         onClose={() => setInviting(false)}
       />
       <MemberQuickView member={viewing} onClose={() => setViewing(null)} />

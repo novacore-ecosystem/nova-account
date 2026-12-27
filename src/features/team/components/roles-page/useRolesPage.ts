@@ -7,7 +7,7 @@ import { useCan } from "@/shared/auth";
 import { Permissions } from "@/shared/authorization/permissions";
 
 export function useRolesPage() {
-  const canManage = useCan()(Permissions.Role.Manage);
+  const canManage = useCan()(Permissions.Role.Create);
   const [search, setSearch] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(10);

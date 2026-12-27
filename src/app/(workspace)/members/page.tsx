@@ -4,7 +4,7 @@ import { RequireAccess } from "@/shared/ui";
 
 export default function Page() {
   return (
-    <RequireAccess permission={Permissions.User.View}>
+    <RequireAccess permission={Permissions.Account.View}>
       <MembersPage />
     </RequireAccess>
   );

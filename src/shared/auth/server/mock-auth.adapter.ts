@@ -26,8 +26,11 @@ const ACCOUNTS: Record<string, SessionUser> = {
     email: "leo.nguyen@acme.test",
     roles: ["Team Manager"],
     permissions: [
-      Permissions.User.View,
-      Permissions.User.Manage,
+      Permissions.Account.View,
+      Permissions.Account.Invite,
+      Permissions.Account.Approve,
+      Permissions.Account.Update,
+      Permissions.Account.AssignRole,
       Permissions.Role.View,
       Permissions.Tenant.View,
       Permissions.Audit.View,
@@ -40,7 +43,7 @@ const ACCOUNTS: Record<string, SessionUser> = {
     email: "ava.pham@acme.test",
     roles: ["Viewer"],
     permissions: [
-      Permissions.User.View,
+      Permissions.Account.View,
       Permissions.Role.View,
       Permissions.Tenant.View,
     ],

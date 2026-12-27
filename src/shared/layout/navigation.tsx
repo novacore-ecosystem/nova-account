@@ -38,7 +38,7 @@ export function buildNavigation(t: Translator): NavigationGroup[] {
           id: "members",
           label: t("shell.nav.members"),
           href: "/members",
-          permission: Permissions.User.View,
+          permission: Permissions.Account.View,
           icon: <Users className="h-4 w-4" />,
         },
         {
