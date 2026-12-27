@@ -1,7 +1,4 @@
-import type {
-  AcceptInvitationFormValues,
-  LoginFormValues,
-} from "@/features/auth/auth.schema";
+import type { LoginFormValues } from "@/features/auth/auth.schema";
 
 interface SessionResponse {
   success: boolean;
@@ -28,7 +25,7 @@ export const authService = {
     call("login", { ...values, tenantClientKey }),
   logout: () => call("logout"),
   acceptInvitation: (
-    values: AcceptInvitationFormValues,
+    values: { email: string; code: string; password: string },
     tenantClientKey?: string) =>
     call(
       "accept-invitation",

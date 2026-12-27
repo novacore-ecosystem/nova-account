@@ -19,14 +19,14 @@ export async function POST(request: NextRequest): Promise<Response> {
   const identifier = body?.identifier ?? "";
   const code = body?.code ?? "";
   const password = body?.password ?? "";
-  if (!identifier || !code || !password)
-    return failure("Enter the email, code and password", 400);
+  if (!identifier || !code)
+    return failure("The invitation link is incomplete", 400);
   if (resolveAuthMode() === "mock")
     return failure("Invitations need the account service", 400);
 
   const pickedKey = (body?.tenantClientKey ?? "").trim();
   const error = await accountAcceptInvitation(
-    { identifier, code, password },
+    { identifier, code, password: password || undefined },
     pickedKey || undefined);
   if (error) return failure(error.error, error.status);
 

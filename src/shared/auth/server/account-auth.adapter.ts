@@ -51,9 +51,9 @@ export async function accountLogin(
   return { data: envelope?.data };
 }
 
-/** Sets the password of an invited account with the emailed code */
+/** Accepts an invitation with the token of its link */
 export async function accountAcceptInvitation(
-  body: { identifier: string; code: string; password: string },
+  body: { identifier: string; code: string; password?: string },
   pickedClientKey?: string,
 ): Promise<{ error: string; status: number } | null> {
   const origin = serverApiOrigin();
